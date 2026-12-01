@@ -23,6 +23,7 @@ header{background:var(--deep);color:#fff;padding:22px max(4vw,14px) 18px}
 header h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.1}
 header p{margin:6px 0 0;color:#cfe3dc;font-size:15px}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.scope{display:inline-flex;background:#0d3d34;border:1px solid #2c5e53;border-radius:10px;padding:3px;gap:2px}.scope[hidden]{display:none}.scope button{background:none;border:0;color:#cfe3dc;border-radius:8px;padding:6px 14px;font-weight:700;font-size:15px;min-height:38px;transition:background-color .15s ease,color .15s ease}.scope button[aria-pressed="true"]{background:#fff;color:#072D26}
 .who select{background:#0d3d34;color:#fff;border:1px solid #2c5e53;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
 .sync{font-size:13px;color:#cfe3dc}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line)}
@@ -138,7 +139,7 @@ main,.day{overscroll-behavior:contain}
 <header>
   <h1>منجز</h1>
   <p>وحدة الكائنات المعدية الخاصة · اضغط الدائرة عند إنجاز المهمة</p>
-  <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><select id="me" aria-label="عرض مهام"><option value="">كل الأشخاص</option></select><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
+  <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><span class="scope" id="scope" role="group" aria-label="عرض" hidden><button type="button" data-scope="me" aria-pressed="true">مهامي</button><button type="button" data-scope="all" aria-pressed="false">الكل</button></span><input type="hidden" id="me" value=""><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
 </header>
 <nav class="tabs" role="tablist"><button class="tab" role="tab" data-v="ag" aria-selected="true">التقويم</button><button class="tab" role="tab" data-v="ls" aria-selected="false">المهام</button></nav>
 <main>
@@ -235,8 +236,7 @@ async function qFlush(){if(!q.length||qBusy)return;qBusy=true;
   finally{qBusy=false;qPaint()}}
 setInterval(qFlush,15000);addEventListener("online",qFlush);
 
-function fillPeople(){const s=$("#me"),v=s.value||ls("siau-me")||"";const P=[...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"));
-  s.innerHTML=`<option value="">كل الأشخاص</option>`+P.map(p=>`<option>${esc(p)}</option>`).join("");s.value=P.includes(v)?v:"";
+function fillPeople(){applyScope();if(!who()&&!ls("siau-asked")&&peopleList().length){ls("siau-asked","1");setTimeout(()=>askWho(null),400)}
   const ss=SN(),secOpts=Object.entries(ss).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");
   const f=$("#fsec"),fv=f.value;f.innerHTML=`<option value="">كل الأقسام</option>`+secOpts;f.value=fv;
   $("#fsec2").innerHTML=secOpts;$("#flab").innerHTML=`<option value="">عامة</option>`+labs().map(l=>`<option>${esc(l.n)}</option>`).join("")}
@@ -320,9 +320,10 @@ let whoNext=null,phId=null,bkId=null;const upl={};
 function openD(sel){try{$(sel).showModal()}catch(e){$(sel).setAttribute("open","")}}
 function peopleList(){if(!snap)return[];return [...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"))}
 function askWho(next){whoNext=next;$("#whosel").innerHTML=`<option value="">اختر…</option>`+peopleList().map(p=>`<option ${p===who()?"selected":""}>${esc(p)}</option>`).join("");openD("#whod")}
-$("#whof").addEventListener("submit",e=>{e.preventDefault();const n=$("#whosel").value;if(!n)return;ls("siau-who",n);if(!$("#me").value){$("#me").value=n;ls("siau-me",n)}$("#whod").close();paintWho();render();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)});
+$("#whof").addEventListener("submit",e=>{e.preventDefault();const n=$("#whosel").value;if(!n)return;ls("siau-who",n);ls("siau-scope","me");$("#whod").close();paintWho();render();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)});
 $("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
-function paintWho(){$("#iam").textContent=who()?who():"اختر اسمك";$("#iam").title=who()?"تغيير الاسم":""}
+function paintWho(){$("#iam").textContent=who()?"👤 "+who():"اختر اسمك";$("#iam").title=who()?"تغيير الاسم":"";applyScope()}
+function applyScope(){const sc=ls("siau-scope")||"me",w=who();$("#me").value=(sc==="me"&&w)?w:"";$("#scope").hidden=!w;document.querySelectorAll("#scope button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===(w?sc:"all"))))}
 function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
   const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
   act("patch",id,nx==="done"?{st:"done",doneBy:who(),doneAt:new Date().toISOString()}:{st:nx,doneBy:"",doneAt:""});
@@ -374,7 +375,7 @@ document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
   const dy=e.target.closest("[data-day]");if(dy){cmode="ag";ls("siau-cm",cmode);closed.delete(dy.dataset.day);render();setTimeout(()=>document.querySelector(`details[data-k="${dy.dataset.day}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),50)}});
 document.addEventListener("change",e=>{const a=e.target.closest("[data-eis]");if(a){act("patch",a.dataset.eis,{eis:a.value});return}const b=e.target.closest("[data-par]");if(b)act("patch",b.dataset.par,{par:b.value})});
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-k]"))return;d.open?closed.delete(d.dataset.k):closed.add(d.dataset.k);ls("siau-agc",JSON.stringify([...closed]))},true);
-$("#me").addEventListener("change",()=>{ls("siau-me",$("#me").value);render()});
+$("#scope").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;ls("siau-scope",b.dataset.scope);applyScope();render()});
 $("#q").addEventListener("input",render);$("#fsec").addEventListener("input",render);
 function workDay(){let d=new Date();while(d.getDay()===5||d.getDay()===6)d.setDate(d.getDate()+1);return fd(d)}
 function openDlg(t){editId=t?t.id:null;$("#dt").textContent=t?"تعديل المهمة":"مهمة جديدة";const f=$("#tf");f.reset();
@@ -388,7 +389,7 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
-paintWho();if(who()&&!ls("siau-me"))ls("siau-me",who());load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+paintWho();load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
