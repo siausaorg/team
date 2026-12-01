@@ -26,6 +26,22 @@ header p{margin:6px 0 0;color:#cfe3dc;font-size:15px}
 .scope{display:inline-flex;background:#0d3d34;border:1px solid #2c5e53;border-radius:10px;padding:3px;gap:2px}.scope[hidden]{display:none}.scope button{background:none;border:0;color:#cfe3dc;border-radius:8px;padding:6px 14px;font-weight:700;font-size:15px;min-height:38px;transition:background-color .15s ease,color .15s ease}.scope button[aria-pressed="true"]{background:#fff;color:#072D26}
 .who select{background:#0d3d34;color:#fff;border:1px solid #2c5e53;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
 .sync{font-size:13px;color:#cfe3dc}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.gg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.gg>span{font-size:13px;color:#cfe3dc;line-height:1.35}.gg b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.gg small{font-size:12px;color:#cfe3dc;font-variant-numeric:tabular-nums;line-height:1.4}
+.meter{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.14)}.meter i{display:block;height:100%;transition:width .5s var(--ease)}
+.gg.att b{color:#ffb4a8}.gg.att.zero b{color:#9fe3cf}
+@media(max-width:560px){.gauges{gap:6px}.gg{padding:8px}.gg>span{font-size:11.5px}.gg b{font-size:22px}.gg small{font-size:11px}}
+.phs{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.phc{border:1px solid var(--line);border-inline-start:5px solid var(--pc);background:var(--panel);border-radius:12px;padding:8px 12px;text-align:start;display:flex;flex-direction:column;gap:3px}
+.phc[aria-pressed="true"]{background:var(--pc2);border-color:var(--pc)}
+.phc b{font-size:16px;line-height:1.2}.phc small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.phc .now{font-size:11px;font-weight:800;background:var(--yel);color:#072D26;border-radius:99px;padding:0 8px;margin-inline-start:6px;vertical-align:1px}
+.phc .mini{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:2px}.phc .mini i{display:block;height:100%;background:var(--pc)}
+.ttl{font-size:13px;font-weight:800;color:var(--mut);margin:4px 0 6px}
+.day[data-pz="1"]{background:#eef7f4}.day[data-pz="2"]{background:#eef3fc}.day[data-pz="3"]{background:#fdf7e6}.day[data-pz="4"]{background:#fcefee}
+.phleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-top:8px}.phleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-inline-end:5px}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line)}
 .tab{border:0;background:var(--chip);border-radius:999px;padding:9px 18px;font-weight:700;min-height:44px}
 .tab[aria-selected=true]{background:var(--deep);color:#fff}
@@ -139,6 +155,15 @@ main,.day{overscroll-behavior:contain}
 <header>
   <h1>منجز</h1>
   <p>وحدة الكائنات المعدية الخاصة · اضغط الدائرة عند إنجاز المهمة</p>
+  <div class="gauges">
+    <div class="gg"><span>جاهزية الوحدة في التدقيق الداخلي</span><b>53%</b>
+      <div class="meter" aria-hidden="true"><i style="width:34.2%;background:#3fbfa8"></i><i style="width:36.8%;background:#E8B828"></i><i style="width:29%;background:#ff7b6b"></i></div>
+      <small>مطابق 13 · جزئي 14 · غير مطابق 11</small></div>
+    <div class="gg"><span>إنجاز المهام</span><b id="gpct">–</b>
+      <div class="meter" aria-hidden="true"><i id="gbar" style="width:0;background:#E8B828"></i></div>
+      <small id="gcnt">جارٍ التحميل…</small></div>
+    <div class="gg att" id="gatt"><span>تحتاج انتباه</span><b id="gan">–</b><small id="gad"></small></div>
+  </div>
   <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><span class="scope" id="scope" role="group" aria-label="عرض" hidden><button type="button" data-scope="me" aria-pressed="true">مهامي</button><button type="button" data-scope="all" aria-pressed="false">الكل</button></span><input type="hidden" id="me" value=""><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
 </header>
 <nav class="tabs" role="tablist"><button class="tab" role="tab" data-v="ag" aria-selected="true">التقويم</button><button class="tab" role="tab" data-v="ls" aria-selected="false">المهام</button></nav>
@@ -149,11 +174,11 @@ main,.day{overscroll-behavior:contain}
   <section id="v-cal">
     <div class="cbar"><span class="seg" id="cm"><button type="button" data-cm="ag" aria-pressed="true">حسب اليوم</button><button type="button" data-cm="wk" aria-pressed="false">أسبوعي</button><button type="button" data-cm="mo" aria-pressed="false">شهري</button></span>
       <span class="nav" id="cnav"><button type="button" data-nav="-1" aria-label="السابق">›</button><b id="ctitle"></b><button type="button" data-nav="1" aria-label="التالي">‹</button><button type="button" data-nav="0">اليوم</button></span></div>
-    <div id="v-ag"><p class="loading">جارٍ تحميل المهام…</p></div><div id="v-grid" hidden></div><p class="hint" id="dghint" hidden>لنقل مهمة ليوم آخر: اسحبها وأفلتها على اليوم. على الجوال: اضغط مطولاً على المهمة ثم اسحبها.</p>
+    <div id="v-ag"><p class="loading">جارٍ تحميل المهام…</p></div><div id="v-grid" hidden></div><div class="phleg" id="phleg" hidden></div><p class="hint" id="dghint" hidden>لنقل مهمة ليوم آخر: اسحبها وأفلتها على اليوم. على الجوال: اضغط مطولاً على المهمة ثم اسحبها.</p>
   </section>
   <section id="v-ls" hidden>
     <div class="bar"><button class="btn" id="add" type="button">+ مهمة جديدة</button><input id="q" type="search" placeholder="بحث في المهام" aria-label="بحث"><select id="fsec" aria-label="القسم"><option value="">كل الأقسام</option></select></div>
-    <div class="chips" id="chips"></div>
+    <div class="ttl">مراحل العمل</div><div class="phs" id="phs"></div><div class="ttl">المعامل</div><div class="chips" id="chips"></div>
     <div id="list"></div>
   </section>
 </main>
@@ -184,10 +209,14 @@ main,.day{overscroll-behavior:contain}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DOW=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const PH={1:"المرحلة 1 · التأسيس",2:"المرحلة 2 · الأنظمة",3:"المرحلة 3 · الإطلاق",4:"المرحلة 4 · النمو"};
+const PHW=[["1","2026-12-01","2027-02-28"],["2","2027-03-01","2027-05-31"],["3","2027-06-01","2027-08-31"],["4","2027-09-01","2027-11-30"]];
+const PHC={1:["#0f7c6b","#d6eee7"],2:["#2a6fd6","#d9e6fa"],3:["#b5651d","#f8ebc4"],4:["#c0392b","#f6d9d6"]};
+const phOf=ds=>(PHW.find(([,a,b])=>ds>=a&&ds<=b)||[""])[0];const phT=t=>String(t.ph||phOf(t.due||"")||1);
 const EIS={ui:"مهم وعاجل",in:"مهم وغير عاجل",un:"عاجل وغير مهم",nn:"غير مهم وغير عاجل"};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let uid=ls("siau-uid");if(!uid){uid="u"+Math.random().toString(36).slice(2,10);ls("siau-uid",uid)}
-let cmode=ls("siau-cm")||"ag",cref=new Date(),snap=null,pending=[],local=[],view="ag",labF="",closed=new Set(JSON.parse(ls("siau-agc")||"[]")),editId=null,busy=false;
+let cmode=ls("siau-cm")||"ag",cref=new Date(),snap=null,pending=[],local=[],view="ag",labF="",phF="",closed=new Set(JSON.parse(ls("siau-agc")||"[]")),editId=null,busy=false;
 const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today=()=>fd(new Date());
 const who=()=>ls("siau-who")||"";
@@ -264,23 +293,33 @@ function render(){
   for(const ds of days){const d=new Date(ds+"T12:00");const l=L.filter(t=>t.due===ds&&!(t.st!=="done"&&ds<td));if(!l.length)continue;h+=grp(ds,`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`,ds===td?"اليوم":"",l,ds===td?"tod":"")}
   const nd=L.filter(t=>!t.due);if(nd.length)h+=grp("nodate","بدون تاريخ","",nd);
   $("#v-ag").innerHTML=h||`<p class="empty">لا توجد مهام${$("#me").value?" مسندة إليك":""}.</p>`;
-  renderGrid(L,td);renderToday();
+  renderGrid(L,td);renderToday();renderGauges(td);
   // list
   const counts=n=>{const l=L.filter(t=>(t.lab||"")===n);return [l.filter(t=>t.st==="done").length,l.length]};
   const labNames=[...labs().map(l=>l.n).filter(n=>L.some(t=>t.lab===n)),...(L.some(t=>!t.lab)?[""]:[])];
   if(labF&&!labNames.includes(labF))labF="";
   $("#chips").innerHTML=`<button type="button" class="sc" data-lf="__all" aria-pressed="${!labF}"><b>كل المعامل</b><small>${L.filter(t=>t.st==="done").length} من ${L.length}</small></button>`+labNames.map(n=>{const[d,c]=counts(n);return `<button type="button" class="sc" data-lf="${esc(n)}" aria-pressed="${labF===n}"><b>${n?`<span class="dot" style="background:${labC(n)}"></span>`+esc(n):"عامة"}</b><small>${d} من ${c}</small></button>`}).join("");
   const q=$("#q").value.trim(),sec=$("#fsec").value;
-  const F=L.filter(t=>(!labF||(t.lab||"")===labF)&&(!sec||t.sec===sec)&&(!q||[t.t,t.own,t.lab,t.note].join(" ").includes(q)));
+  const cur=phOf(td);
+  $("#phs").innerHTML=PHW.map(([p,a,b])=>{const l=L.filter(t=>phT(t)===p),d=l.filter(t=>t.st==="done").length,pc=l.length?Math.round(d/l.length*100):0;
+    return `<button type="button" class="phc" data-phf="${p}" aria-pressed="${phF===p}" style="--pc:${PHC[p][0]};--pc2:${PHC[p][1]}"><small>المرحلة ${p}${p===cur?`<span class="now">الحالية</span>`:""}</small><b>${esc(PH[p].split(" · ")[1])}</b><small>${mm(a)} – ${mm(b)}</small><small>${d} منجزة من ${l.length}</small><span class="mini"><i style="width:${pc}%"></i></span></button>`}).join("");
+  const F=L.filter(t=>(!phF||phT(t)===phF)&&(!labF||(t.lab||"")===labF)&&(!sec||t.sec===sec)&&(!q||[t.t,t.own,t.lab,t.note].join(" ").includes(q)));
   const groups=labNames.filter(n=>!labF||n===labF);
   const lh=groups.map(n=>{const l=F.filter(t=>(t.lab||"")===n);if(!l.length)return"";const d=l.filter(t=>t.st==="done").length;return `<section class="grp"><h2>${n?`<span class="dot" style="background:${labC(n)}"></span>`+esc(n):"عامة"}<span class="cnt">${d} من ${l.length}</span></h2>${sortT(l).map(t=>item(t,true)).join("")}</section>`}).join("");
   $("#list").innerHTML=lh||`<div class="empty">لا توجد مهام تطابق البحث.</div>`}
 
 
+const mm=x=>{const d=new Date(x+"T12:00");return MON[d.getMonth()]+" "+d.getFullYear()};
+function renderGauges(td){const A=tasks(),d=A.filter(t=>t.st==="done").length,p=A.length?Math.round(d/A.length*100):0;
+  $("#gpct").textContent=p+"%";$("#gbar").style.width=p+"%";$("#gcnt").textContent=`${d} منجزة من ${A.length} · قيد التنفيذ ${A.filter(t=>t.st==="doing").length}`;
+  const late=A.filter(t=>t.st!=="done"&&t.due&&t.due<td),hi=A.filter(t=>t.st!=="done"&&t.pri==="h"&&t.aud==="NC"&&!(t.due&&t.due<td)),bk=A.filter(t=>t.st!=="done"&&t.block);
+  const n=new Set([...late,...hi,...bk].map(t=>t.id)).size;$("#gan").textContent=n;$("#gatt").classList.toggle("zero",!n);
+  $("#gad").textContent=`${late.length} متأخرة · ${hi.length} عالية من بنود غير مطابقة · ${bk.length} عليها عائق`}
 function renderGrid(L,td){
   document.querySelectorAll("#cm button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cm===cmode));
   $("#v-ag").hidden=cmode!=="ag";$("#v-grid").hidden=cmode==="ag";$("#cnav").hidden=cmode==="ag";
-  $("#dghint").hidden=cmode==="ag";if(cmode==="ag")return;
+  $("#dghint").hidden=cmode==="ag";$("#phleg").hidden=cmode==="ag";if(cmode==="ag")return;
+  $("#phleg").innerHTML=PHW.map(([p,a,b])=>`<span><i style="background:${PHC[p][1]};border:1px solid ${PHC[p][0]}"></i>${esc(PH[p])}: ${mm(a)} – ${mm(b)}</span>`).join("");
   const by={};for(const t of L)if(t.due)(by[t.due]=by[t.due]||[]).push(t);
   let days=[];
   if(cmode==="mo"){const f=new Date(cref.getFullYear(),cref.getMonth(),1),s0=new Date(f);s0.setDate(1-f.getDay());for(let i=0;i<42;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);days.push(d)}
@@ -292,7 +331,7 @@ function renderGrid(L,td){
   const n=we?7:5,cap=cmode==="mo"?3:99;
   const chip=t=>{const c=labC(t.lab||"");return `<div class="cp ${t.st==="done"?"on":""} ${t.block&&t.st!=="done"?"bk":""}" style="--c:${c}" data-dg="${esc(t.id)}"><button type="button" class="mk" data-ck="${esc(t.id)}" aria-label="تم الإنجاز">${t.st==="done"?"✓":""}</button><span class="cpt" title="${esc(t.t)}">${cmode==="wk"&&t.lab?`<span class="cl" style="--c:${c}">${esc(t.lab)}</span> `:""}${esc(t.t)}</span></div>`};
   $("#v-grid").innerHTML=`<div class="g5 ${cmode==="mo"?"mov":"wkv"}" style="--n:${n}">${days.slice(0,n).map(d=>`<div class="dw">${DOW[d.getDay()]}</div>`).join("")}${days.map(d=>{const ds=fd(d),l=sortT(by[ds]||[]);
-    return `<div class="day ${cmode==="mo"&&d.getMonth()!==cref.getMonth()?"out":""} ${ds===td?"tod":""}" data-day="${ds}"><div class="dn">${cmode==="wk"?DOW[d.getDay()]+" ":""}${d.getDate()}${l.length?` · ${l.filter(t=>t.st==="done").length}/${l.length}`:""}</div>${l.slice(0,cap).map(chip).join("")}${l.length>cap?`<div class="more">+${l.length-cap} أخرى</div>`:""}</div>`}).join("")}</div>`}
+    return `<div class="day ${cmode==="mo"&&d.getMonth()!==cref.getMonth()?"out":""} ${ds===td?"tod":""}" data-day="${ds}" data-pz="${phOf(ds)}"><div class="dn">${cmode==="wk"?DOW[d.getDay()]+" ":""}${d.getDate()}${l.length?` · ${l.filter(t=>t.st==="done").length}/${l.length}`:""}</div>${l.slice(0,cap).map(chip).join("")}${l.length>cap?`<div class="more">+${l.length-cap} أخرى</div>`:""}</div>`}).join("")}</div>`}
 
 /* سحب وإفلات المهام بين الأيام */
 let dg=null,noClick=false;
@@ -370,6 +409,7 @@ document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
   if(e.target.closest("#iam")){askWho(null);return}
   if(e.target.closest("#tgo")){cmode="ag";ls("siau-cm",cmode);document.querySelector('.tab[data-v="ag"]').click();closed.delete(today());render();setTimeout(()=>document.querySelector(`details[data-k="${today()}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),60);return}
   const x=e.target.closest("[data-x]");if(x){const t=tasks().find(y=>y.id===x.dataset.x);if(!t)return;act("del",t.id);const bak={...t};delete bak.id;toast("حُذفت المهمة",()=>act("set",t.id,bak));return}
+  const pf=e.target.closest("[data-phf]");if(pf){phF=phF===pf.dataset.phf?"":pf.dataset.phf;render();return}
   const lf=e.target.closest("[data-lf]");if(lf){labF=lf.dataset.lf==="__all"?"":(labF===lf.dataset.lf?"":lf.dataset.lf);render();return}
   const ed=e.target.closest("[data-ed]");if(ed){openDlg(tasks().find(y=>y.id===ed.dataset.ed));return}
   const dy=e.target.closest("[data-day]");if(dy){cmode="ag";ls("siau-cm",cmode);closed.delete(dy.dataset.day);render();setTimeout(()=>document.querySelector(`details[data-k="${dy.dataset.day}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),50)}});
@@ -386,7 +426,7 @@ $("#add").onclick=()=>openDlg(null);$("#cancel").onclick=()=>$("#dlg").close();
 $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};for(const k of ["t","lab","sec","due","st","pri","eis","par","own","note"])o[k]=String(f[k].value||"").trim();if(!o.t)return;
   if(!o.due)o.due=workDay();if(!o.own&&o.lab){const a=labs().find(l=>l.n===o.lab);if(a&&a.o&&a.o.length)o.own=a.o.join("، ")}
   if(editId){const old=tasks().find(t=>t.id===editId)||{};const ch={};for(const k in o)if((old[k]??"")!==o[k])ch[k]=o[k];if(Object.keys(ch).length)act("patch",editId,ch)}
-  else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
+  else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;o.ph=phOf(o.due||today())||"1";act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
 paintWho();load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
