@@ -9,9 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="مهام SIAU">
+<meta name="apple-mobile-web-app-title" content="منجز">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>مهام الفريق — SIAU</title>
+<title>منجز — SIAU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff;--panel:#f3f7f5;--ink:#0d1f1a;--mut:#5b6b66;--line:#dde6e2;--deep:#072D26;--teal:#0f7c6b;--yel:#E8B828;--red:#c0392b;--chip:#e8f1ee;--ease:cubic-bezier(.23,1,.32,1)}
@@ -90,7 +90,7 @@ form.f .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;marg
 .cl{font-size:11px;font-weight:800;color:var(--c)}
 @media(max-width:640px){.g5.mov .cp .cpt{display:none}.g5.mov .cp{padding:3px;justify-content:center}.g5.mov .day{min-height:70px;padding:4px}.wkv{--n:1!important}.wkv .dw{display:none}.wkv .day{min-height:0}}
 .cp{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform;box-shadow:0 10px 24px rgba(0,0,0,.18);opacity:.95;width:180px}
+.dragghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform;box-shadow:0 10px 24px rgba(0,0,0,.18);opacity:.95;width:180px}
 .day.drop{outline:2px dashed var(--teal);outline-offset:-2px;background:#e3f3ee}
 .cp.lift{opacity:.35}
 body.dragging,body.dragging *{cursor:grabbing!important}
@@ -109,8 +109,8 @@ main,.day{overscroll-behavior:contain}
  .x,.mk,.sc,.seg button,.nav button,.toast button{transition:transform .16s var(--ease),background-color .15s ease,color .15s ease}
  .x:active,.mk:active,.sc:active,.seg button:active,.nav button:active,.toast button:active{transform:scale(.96)}
  .toast{animation:tIn .26s var(--ease)}
- .ghost.back{transition:transform .22s var(--ease),opacity .22s ease}
- .ghost.drop{transition:opacity .15s ease;opacity:0}
+ .dragghost.back{transition:transform .22s var(--ease),opacity .22s ease}
+ .dragghost.drop{transition:opacity .15s ease;opacity:0}
 }
 @keyframes tIn{from{opacity:0;transform:translateY(12px)}}
 .iam{background:var(--yel);color:#072D26;border:0;border-radius:10px;padding:8px 14px;font-weight:800;min-height:44px}
@@ -136,7 +136,7 @@ main,.day{overscroll-behavior:contain}
 </head>
 <body>
 <header>
-  <h1>مهام الفريق</h1>
+  <h1>منجز</h1>
   <p>وحدة الكائنات المعدية الخاصة · اضغط الدائرة عند إنجاز المهمة</p>
   <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><select id="me" aria-label="عرض مهام"><option value="">كل الأشخاص</option></select><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
 </header>
@@ -297,7 +297,7 @@ function renderGrid(L,td){
 /* سحب وإفلات المهام بين الأيام */
 let dg=null,noClick=false;
 function dgStart(){if(!dg||dg.on)return;dg.on=true;const r=dg.el.getBoundingClientRect();dg.dx=dg.x-r.left;dg.dy=dg.y-r.top;
-  const g=dg.el.cloneNode(true);g.classList.add("ghost");g.style.width=Math.min(r.width,240)+"px";document.body.append(g);dg.g=g;dg.el.classList.add("lift");document.body.classList.add("dragging");dgMove(dg.x,dg.y);dg.raf=requestAnimationFrame(dgScroll);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
+  const g=dg.el.cloneNode(true);g.classList.add("dragghost");g.style.width=Math.min(r.width,240)+"px";document.body.append(g);dg.g=g;dg.el.classList.add("lift");document.body.classList.add("dragging");dgMove(dg.x,dg.y);dg.raf=requestAnimationFrame(dgScroll);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
 function dgScroll(){if(!dg||!dg.on)return;const m=70,y=dg.cy;let v=0;if(y<m)v=-(m-y)/4;else if(y>innerHeight-m)v=(y-(innerHeight-m))/4;if(v){scrollBy(0,v);dgMove(dg.cx,dg.cy)}dg.raf=requestAnimationFrame(dgScroll)}
 function dgMove(x,y){if(!dg||!dg.on)return;dg.cx=x;dg.cy=y;dg.g.style.transform=`translate3d(${x-dg.dx}px,${y-dg.dy}px,0)`;
   const el=document.elementFromPoint(x,y),d=el&&el.closest(".day");if(d!==dg.over){dg.over&&dg.over.classList.remove("drop");dg.over=d;d&&d.dataset.day!==dg.from&&d.classList.add("drop")}}
@@ -350,7 +350,7 @@ function renderToday(){const el=$("#today"),me=who();if(!snap||!me){el.hidden=tr
 /* التثبيت على الشاشة الرئيسية */
 let bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;showInst()});
 function showInst(){if(ls("siau-inst")==="x"||matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!bip&&!ios)return;
-  const el=$("#inst");el.hidden=false;el.innerHTML=`<span class="grow">${bip?"ثبّت صفحة المهام على جوالك لتفتحها كتطبيق.":"لتثبيتها كتطبيق: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»."}</span>${bip?`<button type="button" class="btn" id="instb">تثبيت</button>`:""}<button type="button" class="btn ghost" id="instx">لاحقاً</button>`}
+  const el=$("#inst");el.hidden=false;el.innerHTML=`<span class="grow">${bip?"ثبّت «منجز» على جوالك لتفتحه كتطبيق.":"لتثبيتها كتطبيق: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»."}</span>${bip?`<button type="button" class="btn" id="instb">تثبيت</button>`:""}<button type="button" class="btn ghost" id="instx">لاحقاً</button>`}
 document.addEventListener("click",e=>{if(e.target.id==="instb"&&bip){bip.prompt();bip=null;$("#inst").hidden=true}if(e.target.id==="instx"){ls("siau-inst","x");$("#inst").hidden=true}});
 setTimeout(showInst,1500);
 let toastT;function toast(msg,undo){document.querySelector(".toast")?.remove();clearTimeout(toastT);const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");const s=document.createElement("span");s.textContent=msg;d.append(s);
