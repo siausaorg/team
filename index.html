@@ -26,6 +26,7 @@ header p{margin:6px 0 0;color:#cfe3dc;font-size:15px}
 .scope{display:inline-flex;background:#0d3d34;border:1px solid #2c5e53;border-radius:10px;padding:3px;gap:2px}.scope[hidden]{display:none}.scope button{background:none;border:0;color:#cfe3dc;border-radius:8px;padding:6px 14px;font-weight:700;font-size:15px;min-height:38px;transition:background-color .15s ease,color .15s ease}.scope button[aria-pressed="true"]{background:#fff;color:#072D26}
 .who select{background:#0d3d34;color:#fff;border:1px solid #2c5e53;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
 .sync{font-size:13px;color:#cfe3dc}
+#list .grp,#v-ag details.ag{content-visibility:auto;contain-intrinsic-size:auto 400px}
 .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .gg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .gg>span{font-size:13px;color:#cfe3dc;line-height:1.35}.gg b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -240,11 +241,14 @@ async function callApi(fn,arg){if(fn==="uploadPhoto"){const r=await fetch(API,{m
   if(fn==="getData"){const r=await fetch(API+"?api=data&t="+Date.now());return r.json()}
   const r=await fetch(API,{method:"POST",body:JSON.stringify(arg)});const j=await r.json();if(j&&j.ok===false)throw new Error(j.msg||"error");return j}
 function call(fn,arg){if(API)return callApi(fn,arg);return new Promise((res,rej)=>{if(window.google&&google.script&&google.script.run){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg)}else if(window.MOCK){MOCK[fn](arg).then(res,rej)}else rej(new Error("offline"))})}
+let lastSig="";
 async function load(){
   if(busy)return;busy=true;
   try{const d=await call("getData");
     if(!d.ok){$("#note").innerHTML=`<div class="msg">${esc(d.msg)}</div>`;$("#sync").textContent="";return}
-    $("#note").innerHTML="";snap=d.snap;pending=d.pending||[];try{ls("siau-cache",JSON.stringify({snap:d.snap,pending:d.pending||[]}))}catch(e){}
+    $("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[]}),same=sig===lastSig&&snap;lastSig=sig;
+    if(same){$("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});return}
+    snap=d.snap;pending=d.pending||[];try{ls("siau-cache",sig)}catch(e){}
     const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:(q.some(x=>x.at===a.at&&x.id===a.id)||Date.now()-a.at<120000));
     $("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});qPaint();
     fillPeople();render()}
@@ -286,14 +290,15 @@ const sortT=L=>L.slice().sort((a,b)=>((a.st==="done")-(b.st==="done"))||String(a
 
 function render(){
   if(!snap)return;const L=mine(tasks()),td=today();
-  // agenda
-  const grp=(key,title,sub,list,cls)=>{const d=list.filter(t=>t.st==="done").length;return `<details class="ag ${cls||""}" data-k="${esc(key)}" ${closed.has(key)?"":"open"}><summary><b>${title}</b><small>${sub||""}</small><span class="cnt">${d}/${list.length}</span><i class="chev"></i></summary>${sortT(list).map(t=>item(t,false)).join("")}</details>`};
+  renderToday();renderGauges(td);
+  if(view==="ag"){
+  const grp=(key,title,sub,list,cls)=>{const d=list.filter(t=>t.st==="done").length;return `<details class="ag ${cls||""}" data-k="${esc(key)}" ${closed.has(key)?"":"open"}><summary><b>${title}</b><small>${sub||""}</small><span class="cnt">${d}/${list.length}</span><i class="chev"></i></summary>${closed.has(key)?"":sortT(list).map(t=>item(t,false)).join("")}</details>`};
   let h="";const late=L.filter(t=>t.st!=="done"&&t.due&&t.due<td);if(late.length)h+=grp("late","متأخرة","لم تُنجز في موعدها",late,"late");
   const days=[...new Set(L.filter(t=>t.due&&!(t.st!=="done"&&t.due<td)).map(t=>t.due))].sort();
   for(const ds of days){const d=new Date(ds+"T12:00");const l=L.filter(t=>t.due===ds&&!(t.st!=="done"&&ds<td));if(!l.length)continue;h+=grp(ds,`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`,ds===td?"اليوم":"",l,ds===td?"tod":"")}
   const nd=L.filter(t=>!t.due);if(nd.length)h+=grp("nodate","بدون تاريخ","",nd);
   $("#v-ag").innerHTML=h||`<p class="empty">لا توجد مهام${$("#me").value?" مسندة إليك":""}.</p>`;
-  renderGrid(L,td);renderToday();renderGauges(td);
+  renderGrid(L,td);return}
   // list
   const counts=n=>{const l=L.filter(t=>(t.lab||"")===n);return [l.filter(t=>t.st==="done").length,l.length]};
   const labNames=[...labs().map(l=>l.n).filter(n=>L.some(t=>t.lab===n)),...(L.some(t=>!t.lab)?[""]:[])];
@@ -397,7 +402,7 @@ let toastT;function toast(msg,undo){document.querySelector(".toast")?.remove();c
   if(undo){const b=document.createElement("button");b.type="button";b.textContent="تراجع";b.onclick=()=>{d.remove();undo()};d.append(b)}document.body.append(d);toastT=setTimeout(()=>d.remove(),8000)}
 
 document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
-  const tb=e.target.closest(".tab");if(tb){view=tb.dataset.v;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b===tb));$("#v-cal").hidden=view!=="ag";$("#v-ls").hidden=view!=="ls";return}
+  const tb=e.target.closest(".tab");if(tb){view=tb.dataset.v;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b===tb));$("#v-cal").hidden=view!=="ag";$("#v-ls").hidden=view!=="ls";render();return}
   const cmb=e.target.closest("[data-cm]");if(cmb){cmode=cmb.dataset.cm;ls("siau-cm",cmode);render();return}
   const nv=e.target.closest("[data-nav]");if(nv){const k=+nv.dataset.nav;if(!k)cref=new Date();else if(cmode==="mo")cref=new Date(cref.getFullYear(),cref.getMonth()+k,1);else{cref=new Date(cref);cref.setDate(cref.getDate()+7*k)}render();return}
   const ck=e.target.closest("[data-ck]");if(ck){const t=tasks().find(x=>x.id===ck.dataset.ck);if(!t)return;
@@ -414,7 +419,7 @@ document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
   const ed=e.target.closest("[data-ed]");if(ed){openDlg(tasks().find(y=>y.id===ed.dataset.ed));return}
   const dy=e.target.closest("[data-day]");if(dy){cmode="ag";ls("siau-cm",cmode);closed.delete(dy.dataset.day);render();setTimeout(()=>document.querySelector(`details[data-k="${dy.dataset.day}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),50)}});
 document.addEventListener("change",e=>{const a=e.target.closest("[data-eis]");if(a){act("patch",a.dataset.eis,{eis:a.value});return}const b=e.target.closest("[data-par]");if(b)act("patch",b.dataset.par,{par:b.value})});
-document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-k]"))return;d.open?closed.delete(d.dataset.k):closed.add(d.dataset.k);ls("siau-agc",JSON.stringify([...closed]))},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-k]"))return;d.open?closed.delete(d.dataset.k):closed.add(d.dataset.k);ls("siau-agc",JSON.stringify([...closed]));if(d.open&&!d.querySelector(".it"))render()},true);
 $("#scope").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;ls("siau-scope",b.dataset.scope);applyScope();render()});
 $("#q").addEventListener("input",render);$("#fsec").addEventListener("input",render);
 function workDay(){let d=new Date();while(d.getDay()===5||d.getDay()===6)d.setDate(d.getDate()+1);return fd(d)}
@@ -429,7 +434,7 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;o.ph=phOf(o.due||today())||"1";act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
-paintWho();load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
