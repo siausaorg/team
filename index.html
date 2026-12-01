@@ -214,15 +214,26 @@ async function load(){
   if(busy)return;busy=true;
   try{const d=await call("getData");
     if(!d.ok){$("#note").innerHTML=`<div class="msg">${esc(d.msg)}</div>`;$("#sync").textContent="";return}
-    $("#note").innerHTML="";snap=d.snap;pending=d.pending||[];
-    const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:Date.now()-a.at<120000);
-    $("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});
+    $("#note").innerHTML="";snap=d.snap;pending=d.pending||[];try{ls("siau-cache",JSON.stringify({snap:d.snap,pending:d.pending||[]}))}catch(e){}
+    const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:(q.some(x=>x.at===a.at&&x.id===a.id)||Date.now()-a.at<120000));
+    $("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});qPaint();
     fillPeople();render()}
-  catch(e){$("#sync").textContent="تعذّر الاتصال، سيُعاد المحاولة"}
+  catch(e){if(!snap){try{const c=JSON.parse(ls("siau-cache")||"null");if(c){snap=c.snap;pending=c.pending||[];fillPeople();render()}}catch(x){}}$("#sync").textContent=snap?"لا يوجد اتصال · تعرض آخر نسخة محفوظة":"تعذّر الاتصال، سيُعاد المحاولة";if(q.length)qPaint()}
   finally{busy=false}}
+/* صندوق الصادر: التعديلات التي لم تصل للخادم تُحفظ في الجهاز وتُعاد تلقائياً */
+let q=[];try{q=JSON.parse(ls("siau-q")||"[]")}catch(e){q=[]}
+const qSave=()=>{ls("siau-q",JSON.stringify(q));qPaint()};
+function qPaint(){const e=$("#sync");if(q.length){e.textContent=`بانتظار الإرسال: ${q.length} · محفوظة على جهازك`;e.style.color="#ffd98a"}else e.style.color=""}
+async function send(a){const r=await call("act",{type:a.type,id:a.id,data:a.data,uid});if(r&&r.row)a.row=r.row;return r}
 async function act(type,id,data){
   const a={type,id,data,uid,ts:new Date().toISOString(),at:Date.now()};local.push(a);render();
-  try{const r=await call("act",{type,id,data,uid});if(r&&r.row)a.row=r.row}catch(e){local=local.filter(x=>x!==a);render();toast("تعذّر الحفظ، حاول مرة أخرى")}}
+  if(q.length){q.push({type,id,data,at:a.at});qSave();qFlush();return}
+  try{await send(a)}catch(e){q.push({type,id,data,at:a.at});qSave();toast("لا يوجد اتصال الآن. حُفظ التعديل على جهازك وسيُرسل تلقائياً")}}
+let qBusy=false;
+async function qFlush(){if(!q.length||qBusy)return;qBusy=true;
+  try{while(q.length){const a=q[0];const l=local.find(x=>x.at===a.at&&x.id===a.id);try{await send(l||a);q.shift();qSave()}catch(e){break}}}
+  finally{qBusy=false;qPaint()}}
+setInterval(qFlush,15000);addEventListener("online",qFlush);
 
 function fillPeople(){const s=$("#me"),v=s.value||ls("siau-me")||"";const P=[...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"));
   s.innerHTML=`<option value="">كل الأشخاص</option>`+P.map(p=>`<option>${esc(p)}</option>`).join("");s.value=P.includes(v)?v:"";
@@ -312,6 +323,12 @@ function askWho(next){whoNext=next;$("#whosel").innerHTML=`<option value="">اخ
 $("#whof").addEventListener("submit",e=>{e.preventDefault();const n=$("#whosel").value;if(!n)return;ls("siau-who",n);if(!$("#me").value){$("#me").value=n;ls("siau-me",n)}$("#whod").close();paintWho();render();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)});
 $("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
 function paintWho(){$("#iam").textContent=who()?who():"اختر اسمك";$("#iam").title=who()?"تغيير الاسم":""}
+function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
+  const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
+  act("patch",id,nx==="done"?{st:"done",doneBy:who(),doneAt:new Date().toISOString()}:{st:nx,doneBy:"",doneAt:""});
+  if(nx==="done")toast("أُنجزت المهمة",()=>act("patch",id,prev))}
+function pickPhoto(id){if(!who()){askWho(()=>pickPhoto(id));return}phId=id;$("#phin").value="";$("#phin").click()}
+function openBlock(id){if(!who()){askWho(()=>openBlock(id));return}bkId=id;const t=tasks().find(x=>x.id===id);$("#bkt").textContent=t?t.t:"";$("#bkf").reset();openD("#bkd")}
 /* العائق */
 $("#bkf").addEventListener("submit",e=>{e.preventDefault();const b=e.target.b.value.trim();if(!b||!bkId)return;act("patch",bkId,{block:b,blockBy:who(),blockAt:new Date().toISOString()});$("#bkd").close();toast("أُرسل العائق للمدير")});
 $("#bkcancel").onclick=()=>$("#bkd").close();
@@ -345,12 +362,9 @@ document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
   const nv=e.target.closest("[data-nav]");if(nv){const k=+nv.dataset.nav;if(!k)cref=new Date();else if(cmode==="mo")cref=new Date(cref.getFullYear(),cref.getMonth()+k,1);else{cref=new Date(cref);cref.setDate(cref.getDate()+7*k)}render();return}
   const ck=e.target.closest("[data-ck]");if(ck){const t=tasks().find(x=>x.id===ck.dataset.ck);if(!t)return;
     const nx=view==="ls"?{todo:"doing",doing:"done",done:"todo"}[t.st||"todo"]:(t.st==="done"?"todo":"done");
-    if(nx==="done"&&!who()){askWho(()=>ck.click());return}
-    const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
-    act("patch",t.id,nx==="done"?{st:"done",doneBy:who(),doneAt:new Date().toISOString()}:{st:nx,doneBy:"",doneAt:""});
-    if(nx==="done")toast("أُنجزت المهمة",()=>act("patch",t.id,prev));return}
-  const ph=e.target.closest("[data-ph]");if(ph){if(!who()){askWho(()=>ph.click());return}phId=ph.dataset.ph;$("#phin").value="";$("#phin").click();return}
-  const bk=e.target.closest("[data-bk]");if(bk){if(!who()){askWho(()=>bk.click());return}bkId=bk.dataset.bk;const t=tasks().find(x=>x.id===bkId);$("#bkt").textContent=t?t.t:"";$("#bkf").reset();openD("#bkd");return}
+    setSt(t.id,nx);return}
+  const ph=e.target.closest("[data-ph]");if(ph){pickPhoto(ph.dataset.ph);return}
+  const bk=e.target.closest("[data-bk]");if(bk){openBlock(bk.dataset.bk);return}
   const ub=e.target.closest("[data-unbk]");if(ub){const t=tasks().find(x=>x.id===ub.dataset.unbk);if(!t)return;const old={block:t.block,blockBy:t.blockBy||"",blockAt:t.blockAt||""};act("patch",t.id,{block:"",blockBy:"",blockAt:""});toast("أُزيل العائق",()=>act("patch",t.id,old));return}
   if(e.target.closest("#iam")){askWho(null);return}
   if(e.target.closest("#tgo")){cmode="ag";ls("siau-cm",cmode);document.querySelector('.tab[data-v="ag"]').click();closed.delete(today());render();setTimeout(()=>document.querySelector(`details[data-k="${today()}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),60);return}
@@ -373,6 +387,7 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   if(editId){const old=tasks().find(t=>t.id===editId)||{};const ch={};for(const k in o)if((old[k]??"")!==o[k])ch[k]=o[k];if(Object.keys(ch).length)act("patch",editId,ch)}
   else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
   $("#dlg").close()});
+local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
 paintWho();if(who()&&!ls("siau-me"))ls("siau-me",who());load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
