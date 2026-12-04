@@ -442,6 +442,12 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;o.ph=phOf(o.due||today())||"1";act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
+/* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
+const APPV="2026-12-04a";let updBusy=false;
+async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
+  const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
+  if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
+setTimeout(checkUpd,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
