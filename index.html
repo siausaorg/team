@@ -184,9 +184,11 @@ main,.day{overscroll-behavior:contain}
     <div id="list"></div>
   </section>
 </main>
-<dialog id="whod"><form class="f" id="whof" method="dialog"><h3>من أنت؟</h3><p class="full" style="margin:0;color:var(--mut)">يُسجَّل اسمك مع كل مهمة تنجزها، وتظهر لك مهامك أولاً. تختاره مرة واحدة.</p>
+<dialog id="whod"><form class="f" id="whof" method="dialog"><h3>الدخول</h3><p class="full" style="margin:0;color:var(--mut)">اختر اسمك وأدخل رمزك السري (4 أرقام) الذي أعطاك إياه مدير الوحدة. تدخل مرة واحدة على جوالك.</p>
   <label class="full">اسمك<select name="n" id="whosel" required></select></label>
-  <div class="acts"><button class="btn ghost" type="button" id="whocancel">لاحقاً</button><button class="btn" type="submit">حفظ</button></div></form></dialog>
+  <label class="full">الرمز السري<input name="p" id="whopin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
+  <p class="full" id="whoerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
+  <div class="acts"><button class="btn ghost" type="button" id="whocancel">لاحقاً</button><button class="btn" type="submit">دخول</button></div></form></dialog>
 <dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
   <label class="full">ما الذي يمنع إنجاز المهمة؟<textarea name="b" rows="3" maxlength="300" required placeholder="مثال: بانتظار رد الصيانة"></textarea></label>
   <div class="acts"><button class="btn ghost" type="button" id="bkcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
@@ -221,7 +223,10 @@ let uid=ls("siau-uid");if(!uid){uid="u"+Math.random().toString(36).slice(2,10);l
 let cmode=ls("siau-cm")||"ag",cref=new Date(),snap=null,pending=[],local=[],view="ag",labF="",phF="",closed=new Set(JSON.parse(ls("siau-agc")||"[]")),editId=null,busy=false;
 const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today=()=>fd(new Date());
-const who=()=>ls("siau-who")||"";
+const who=()=>ls("siau-pin")?(ls("siau-who")||""):"";
+const logout=()=>{try{localStorage.removeItem("siau-pin")}catch(e){}};
+const rej=e=>/^(AUTH|DENY):/.test(String(e&&e.message||e));
+const rmsg=e=>String(e&&e.message||e).replace(/^.*?(AUTH|DENY):\s*/,"");
 const tm=iso=>{try{return new Date(iso).toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"})}catch(e){return""}};
 const dm=iso=>{try{const d=new Date(iso);return fd(d)===today()?"اليوم "+tm(iso):`${d.getDate()} ${MON[d.getMonth()]}`}catch(e){return""}};
 const owns=t=>String(t.own||"").split(/[،,]+/).map(s=>s.trim()).filter(Boolean);
@@ -259,7 +264,7 @@ async function load(){
 let q=[];try{q=JSON.parse(ls("siau-q")||"[]")}catch(e){q=[]}
 const qSave=()=>{ls("siau-q",JSON.stringify(q));qPaint()};
 function qPaint(){const e=$("#sync");if(q.length){e.textContent=`بانتظار الإرسال: ${q.length} · محفوظة على جهازك`;e.style.color="#ffd98a"}else e.style.color=""}
-async function send(a){const r=await call("act",{type:a.type,id:a.id,data:a.data,uid});if(r&&r.row)a.row=r.row;return r}
+async function send(a){const r=await call("act",{type:a.type,id:a.id,data:a.data,uid,who:who(),pin:ls("siau-pin")||""});if(r&&r.row)a.row=r.row;return r}
 const isMine=t=>!!t&&!!who()&&owns(t).includes(who());
 const canAct=t=>!who()||isMine(t);
 function guard(id,next){const t=tasks().find(x=>x.id===id);if(!t)return false;
@@ -270,10 +275,12 @@ async function act(type,id,data){
   else if(type==="set"&&data&&!owns(data).includes(who())){toast("يمكنك إضافة مهام لنفسك فقط");return}
   const a={type,id,data,uid,ts:new Date().toISOString(),at:Date.now()};local.push(a);render();
   if(q.length){q.push({type,id,data,at:a.at});qSave();qFlush();return}
-  try{await send(a)}catch(e){q.push({type,id,data,at:a.at});qSave();toast("لا يوجد اتصال الآن. حُفظ التعديل على جهازك وسيُرسل تلقائياً")}}
+  try{await send(a)}catch(e){if(rej(e)){refused(a,e);return}q.push({type,id,data,at:a.at});qSave();toast("لا يوجد اتصال الآن. حُفظ التعديل على جهازك وسيُرسل تلقائياً")}}
+function refused(a,e){const i=local.findIndex(x=>x.at===a.at&&x.id===a.id);if(i>=0)local.splice(i,1);
+  if(/AUTH/.test(String(e&&e.message||e))){logout();paintWho()}render();toast("لم يُحفظ التعديل: "+rmsg(e))}
 let qBusy=false;
 async function qFlush(){if(!q.length||qBusy)return;qBusy=true;
-  try{while(q.length){const a=q[0];const l=local.find(x=>x.at===a.at&&x.id===a.id);try{await send(l||a);q.shift();qSave()}catch(e){break}}}
+  try{while(q.length){const a=q[0];const l=local.find(x=>x.at===a.at&&x.id===a.id);try{await send(l||a);q.shift();qSave()}catch(e){if(rej(e)){q.shift();qSave();refused(a,e);continue}break}}}
   finally{qBusy=false;qPaint()}}
 setInterval(qFlush,15000);addEventListener("online",qFlush);
 
@@ -371,10 +378,14 @@ document.addEventListener("contextmenu",e=>{if(e.target.closest(".cp"))e.prevent
 let whoNext=null,phId=null,bkId=null;const upl={};
 function openD(sel){try{$(sel).showModal()}catch(e){$(sel).setAttribute("open","")}}
 function peopleList(){if(!snap)return[];return [...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"))}
-function askWho(next){whoNext=next;$("#whosel").innerHTML=`<option value="">اختر…</option>`+peopleList().map(p=>`<option ${p===who()?"selected":""}>${esc(p)}</option>`).join("");openD("#whod")}
-$("#whof").addEventListener("submit",e=>{e.preventDefault();const n=$("#whosel").value;if(!n)return;ls("siau-who",n);ls("siau-scope","me");$("#whod").close();paintWho();render();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)});
+function askWho(next){whoNext=next;$("#whopin").value="";$("#whoerr").hidden=true;$("#whosel").innerHTML=`<option value="">اختر…</option>`+peopleList().map(p=>`<option ${p===who()?"selected":""}>${esc(p)}</option>`).join("");openD("#whod")}
+$("#whof").addEventListener("submit",async e=>{e.preventDefault();const n=$("#whosel").value,p=$("#whopin").value.trim(),er=$("#whoerr"),btn=e.target.querySelector("[type=submit]");if(!n||!/^\d{4}$/.test(p)){er.textContent="أدخل الرمز من 4 أرقام";er.hidden=false;return}
+  er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التحقق…";
+  try{await call("login",{type:"login",who:n,pin:p});ls("siau-who",n);ls("siau-pin",p);ls("siau-scope","me");$("#whod").close();paintWho();render();toast("أهلاً "+n);const f=whoNext;whoNext=null;if(f)setTimeout(f,30)}
+  catch(x){er.textContent=rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى";er.hidden=false;$("#whopin").select()}
+  finally{btn.disabled=false;btn.textContent="دخول"}});
 $("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
-function paintWho(){$("#iam").textContent=who()?"👤 "+who():"اختر اسمك";$("#iam").title=who()?"تغيير الاسم":"";applyScope()}
+function paintWho(){$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"تغيير المستخدم":"";applyScope()}
 function applyScope(){const sc=ls("siau-scope")||"me",w=who();$("#me").value=(sc==="me"&&w)?w:"";$("#scope").hidden=!w;document.querySelectorAll("#scope button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===(w?sc:"all"))))}
 function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
   const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
@@ -389,7 +400,7 @@ $("#bkcancel").onclick=()=>$("#bkd").close();
 async function shrink(file){const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
   const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.72)}
 $("#phin").addEventListener("change",async()=>{const f=$("#phin").files[0],id=phId;if(!f||!id)return;upl[id]=1;render();
-  try{const b64=await shrink(f);const r=await call("uploadPhoto",{type:"photo",id,b64,uid});if(!r||!r.fid)throw new Error("no id");const t=tasks().find(x=>x.id===id);delete upl[id];
+  try{const b64=await shrink(f);const r=await call("uploadPhoto",{type:"photo",id,b64,uid,who:who(),pin:ls("siau-pin")||""});if(!r||!r.fid)throw new Error("no id");const t=tasks().find(x=>x.id===id);delete upl[id];
     act("patch",id,{photos:[...((t&&t.photos)||[]),r.fid].slice(-8),photoBy:who(),photoAt:new Date().toISOString()});toast("أُرفقت الصورة")}
   catch(e){delete upl[id];render();toast("تعذّر رفع الصورة، حاول مرة أخرى")}});
 /* بطاقة اليوم */
@@ -443,7 +454,7 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-04a";let updBusy=false;
+const APPV="2026-12-06a";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
