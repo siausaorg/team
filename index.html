@@ -148,7 +148,8 @@ main,.day{overscroll-behavior:contain}
 .thumbs{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.thumbs a{display:block;width:56px;height:56px;border-radius:8px;overflow:hidden;background:var(--chip)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .up{color:var(--teal);font-weight:700}
 #inst{background:#fff6dc;border:1px solid #f0d78a;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
-#inst[hidden]{display:none}#inst .grow{flex:1 1 200px}#inst button{min-height:36px;padding:6px 12px}
+#inst[hidden]{display:none}
+.pushb{background:#e8f4f0;border:1px solid #b6dccf;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.pushb[hidden]{display:none}.pushb .grow{flex:1 1 200px}.pushb button{min-height:36px;padding:6px 12px}#inst .grow{flex:1 1 200px}#inst button{min-height:36px;padding:6px 12px}
 .cp.bk{border-inline-start-color:#c0392b!important}.cp .bkd{color:#c0392b;font-weight:800;flex:none}
 @keyframes dIn{from{opacity:0;transform:scale(.96)}}
 </style>
@@ -171,6 +172,7 @@ main,.day{overscroll-behavior:contain}
 <nav class="tabs" role="tablist"><button class="tab" role="tab" data-v="ag" aria-selected="true">التقويم</button><button class="tab" role="tab" data-v="ls" aria-selected="false">المهام</button></nav>
 <main>
   <div id="inst" hidden></div>
+  <div id="pushb" class="pushb" hidden></div>
   <div id="note"></div>
   <section id="today" hidden></section>
   <section id="v-cal">
@@ -259,7 +261,7 @@ async function load(){
   if(busy)return;busy=true;
   try{const d=await call("getData");
     if(!d.ok){$("#note").innerHTML=`<div class="msg">${esc(d.msg)}</div>`;$("#sync").textContent="";return}
-    $("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[]}),same=sig===lastSig&&snap;lastSig=sig;
+    osInit(d.osApp);$("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[]}),same=sig===lastSig&&snap;lastSig=sig;
     if(same){$("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});return}
     snap=d.snap;pending=d.pending||[];try{ls("siau-cache",sig)}catch(e){}
     const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:(q.some(x=>x.at===a.at&&x.id===a.id)||Date.now()-a.at<120000));
@@ -388,12 +390,12 @@ function peopleList(){if(!snap)return[];return [...new Set([...(snap.team||[]),.
 function askWho(next){whoNext=next;$("#whopin").value="";$("#whoerr").hidden=true;$("#whosel").innerHTML=`<option value="">اختر…</option>`+peopleList().map(p=>`<option ${p===who()?"selected":""}>${esc(p)}</option>`).join("");openD("#whod")}
 $("#whof").addEventListener("submit",async e=>{e.preventDefault();const n=$("#whosel").value,p=$("#whopin").value.trim(),er=$("#whoerr"),btn=e.target.querySelector("[type=submit]");if(!n||!/^\d{4}$/.test(p)){er.textContent="أدخل الرمز من 4 أرقام";er.hidden=false;return}
   er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التحقق…";
-  try{await call("login",{type:"login",who:n,pin:p});ls("siau-who",n);ls("siau-pin",p);ls("siau-scope","me");$("#whod").close();paintWho();render();toast("أهلاً "+n);const f=whoNext;whoNext=null;if(f)setTimeout(f,30)}
+  try{const lr=await call("login",{type:"login",who:n,pin:p});if(lr&&lr.nid)ls("siau-nid",lr.nid);ls("siau-who",n);ls("siau-pin",p);ls("siau-scope","me");$("#whod").close();paintWho();render();toast("أهلاً "+n);osSync();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)}
   catch(x){er.textContent=rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى";er.hidden=false;$("#whopin").select()}
   finally{btn.disabled=false;btn.textContent="دخول"}});
 $("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
 $("#pincancel").onclick=()=>$("#pind").close();
-$("#pinout").onclick=()=>{if(q.length&&!confirm("لديك تعديلات لم تُرسل بعد، وستُرسل بعد دخولك مرة أخرى. هل تريد الخروج؟"))return;logout();$("#pind").close();paintWho();render();toast("تم تسجيل الخروج")};
+$("#pinout").onclick=()=>{if(q.length&&!confirm("لديك تعديلات لم تُرسل بعد، وستُرسل بعد دخولك مرة أخرى. هل تريد الخروج؟"))return;logout();try{localStorage.removeItem("siau-nid")}catch(x){}osSync();$("#pind").close();paintWho();render();toast("تم تسجيل الخروج")};
 $("#pinf").addEventListener("submit",async e=>{e.preventDefault();const o=$("#pino").value.trim(),n=$("#pinn").value.trim(),c=$("#pinc").value.trim(),er=$("#pinerr"),btn=e.target.querySelector("[type=submit]");
   const bad=m=>{er.textContent=m;er.hidden=false};
   if(!/^\d{4}$/.test(o)||!/^\d{4}$/.test(n))return bad("الرمز 4 أرقام");if(n!==c)return bad("تأكيد الرمز الجديد غير مطابق");if(n===o)return bad("الرمز الجديد مطابق للحالي");
@@ -401,7 +403,7 @@ $("#pinf").addEventListener("submit",async e=>{e.preventDefault();const o=$("#pi
   try{await call("changePin",{type:"chpin",who:who(),pin:o,newPin:n});ls("siau-pin",n);$("#pind").close();toast("تم تغيير رمزك السري")}
   catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
   finally{btn.disabled=false;btn.textContent="تغيير الرمز"}});
-function paintWho(){$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"حسابي وتغيير الرمز":"";applyScope()}
+function paintWho(){setTimeout(paintPush,0);$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"حسابي وتغيير الرمز":"";applyScope()}
 function applyScope(){const sc=ls("siau-scope")||"me",w=who();$("#me").value=(sc==="me"&&w)?w:"";$("#scope").hidden=!w;document.querySelectorAll("#scope button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===(w?sc:"all"))))}
 function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
   const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
@@ -464,13 +466,34 @@ function openDlg(t){editId=t?t.id:null;$("#dt").textContent=t?"تعديل الم
   try{$("#dlg").showModal()}catch(e){$("#dlg").setAttribute("open","")}}
 $("#add").onclick=()=>{if(!who()){askWho(()=>who()&&openDlg(null));return}openDlg(null)};$("#cancel").onclick=()=>$("#dlg").close();
 $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};for(const k of ["t","lab","sec","due","st","pri","eis","par","own","note"])o[k]=String(f[k].value||"").trim();if(!o.t)return;
-  if(!o.due)o.due=workDay();delete o.own;if(!editId)o.own=who();
+  if(!o.due)o.due=workDay();delete o.own;if(!editId){o.own=who();o.by=who()}
   if(editId){const old=tasks().find(t=>t.id===editId)||{};const ch={};for(const k in o)if((old[k]??"")!==o[k])ch[k]=o[k];if(Object.keys(ch).length)act("patch",editId,ch)}
   else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;o.ph=phOf(o.due||today())||"1";act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
+/* ===== إشعارات الجوال (OneSignal) ===== */
+let osP=null;const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function osInit(appId){if(osP||!appId||!API||location.protocol==="file:")return;
+  osP=new Promise(res=>{window.OneSignalDeferred=window.OneSignalDeferred||[];
+    OneSignalDeferred.push(async OS=>{try{await OS.init({appId,safari_web_id:"web.onesignal.auto.0d033746-9b8a-4e2f-a0e7-88cee0acb9dd",serviceWorkerPath:"push/onesignal/OneSignalSDKWorker.js",serviceWorkerParam:{scope:location.pathname.replace(/[^/]*$/,"")+"push/onesignal/"}});res(OS)}catch(e){console.warn(e);res(null)}});
+    const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;sc.onerror=()=>res(null);document.head.append(sc)});
+  osP.then(async OS=>{if(!OS)return;try{OS.Notifications.addEventListener("permissionChange",paintPush)}catch(e){}
+    if(who()&&!ls("siau-nid")){try{const r=await call("login",{type:"login",who:who(),pin:ls("siau-pin")||""});if(r&&r.nid)ls("siau-nid",r.nid)}catch(e){}}
+    osSync();paintPush()})}
+async function osSync(){if(!osP)return;const OS=await osP;if(!OS)return;try{const n=ls("siau-nid");if(who()&&n)await OS.login(n);else await OS.logout()}catch(e){}}
+async function paintPush(){const el=$("#pushb");if(!who()||ls("siau-pushx")==="x"){el.hidden=true;return}
+  if(isIOS&&!standalone){el.hidden=false;el.innerHTML=`<span class="grow">🔔 لتصلك إشعارات مهامك على iPhone: ثبّت «منجز» على الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من الأيقونة.</span><button type="button" class="btn ghost" id="pushx">لاحقاً</button>`;return}
+  const OS=osP&&await osP;if(!OS||!OS.Notifications.isPushSupported()){el.hidden=true;return}
+  const perm=OS.Notifications.permission,on=perm&&OS.User.PushSubscription.optedIn;
+  if(on){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<span class="grow">🔔 فعّل الإشعارات ليصلك تنبيه بمهامك كل صباح وعند إسناد مهمة جديدة لك.</span><button type="button" class="btn" id="pushon">تفعيل الإشعارات</button><button type="button" class="btn ghost" id="pushx">لاحقاً</button>`}
+document.addEventListener("click",async e=>{
+  if(e.target.id==="pushx"){ls("siau-pushx","x");$("#pushb").hidden=true;return}
+  if(e.target.id==="pushon"){const OS=osP&&await osP;if(!OS)return;try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn();await osSync()}catch(x){}
+    if(OS.Notifications.permission)toast("تم تفعيل الإشعارات ✓");else if(Notification&&Notification.permission==="denied")toast("الإشعارات مرفوضة. فعّلها من إعدادات المتصفح للموقع");paintPush()}});
+
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-07a";let updBusy=false;
+const APPV="2026-12-07b";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
