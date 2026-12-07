@@ -196,6 +196,7 @@ main,.day{overscroll-behavior:contain}
   <label>الرمز الجديد<input name="n" id="pinn" autocomplete="new-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
   <label>تأكيد الرمز الجديد<input name="c" id="pinc" autocomplete="new-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
   <p class="full" style="margin:0;color:var(--mut);font-size:13px">4 أرقام، لا تكون متكررة أو متسلسلة مثل 1111 أو 1234، ولا تخبر بها أحداً.</p>
+  <div class="full" id="pushst" style="background:var(--chip,#eef3f1);border-radius:10px;padding:10px 12px;font-size:14px"></div>
   <p class="full" id="pinerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
   <div class="acts"><button class="btn ghost" type="button" id="pinout">تسجيل الخروج</button><button class="btn ghost" type="button" id="pincancel">إلغاء</button><button class="btn" type="submit">تغيير الرمز</button></div></form></dialog>
 <dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
@@ -448,7 +449,7 @@ document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
   const ph=e.target.closest("[data-ph]");if(ph){if(guard(ph.dataset.ph,()=>pickPhoto(ph.dataset.ph)))pickPhoto(ph.dataset.ph);return}
   const bk=e.target.closest("[data-bk]");if(bk){if(guard(bk.dataset.bk,()=>openBlock(bk.dataset.bk)))openBlock(bk.dataset.bk);return}
   const ub=e.target.closest("[data-unbk]");if(ub){const t=tasks().find(x=>x.id===ub.dataset.unbk);if(!t)return;const run=()=>{const old={block:t.block,blockBy:t.blockBy||"",blockAt:t.blockAt||""};act("patch",t.id,{block:"",blockBy:"",blockAt:""});toast("أُزيل العائق",()=>act("patch",t.id,old))};if(guard(t.id,run))run();return}
-  if(e.target.closest("#iam")){if(who()){$("#pinf").reset();$("#pinerr").hidden=true;$("#pinwho").textContent="أنت داخل باسم "+who()+".";$("#pind").showModal()}else askWho(null);return}
+  if(e.target.closest("#iam")){if(who()){$("#pinf").reset();$("#pinerr").hidden=true;$("#pinwho").textContent="أنت داخل باسم "+who()+".";pushStatus();$("#pind").showModal()}else askWho(null);return}
   if(e.target.closest("#tgo")){cmode="ag";ls("siau-cm",cmode);document.querySelector('.tab[data-v="ag"]').click();closed.delete(today());render();setTimeout(()=>document.querySelector(`details[data-k="${today()}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),60);return}
   const x=e.target.closest("[data-x]");if(x){const t=tasks().find(y=>y.id===x.dataset.x);if(!t)return;const run=()=>{act("del",t.id);const bak={...t};delete bak.id;toast("حُذفت المهمة",()=>act("set",t.id,bak))};if(guard(t.id,run))run();return}
   const pf=e.target.closest("[data-phf]");if(pf){phF=phF===pf.dataset.phf?"":pf.dataset.phf;render();return}
@@ -472,28 +473,39 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
 /* ===== إشعارات الجوال (OneSignal) ===== */
-let osP=null;const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-function osInit(appId){if(osP||!appId||!API||location.protocol==="file:")return;
+let osP=null,osApp0="",osErr="";const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function osInit(appId){osApp0=appId||"";if(osP||!appId||!API||location.protocol==="file:")return;
   osP=new Promise(res=>{window.OneSignalDeferred=window.OneSignalDeferred||[];
-    OneSignalDeferred.push(async OS=>{try{await OS.init({appId,safari_web_id:"web.onesignal.auto.0d033746-9b8a-4e2f-a0e7-88cee0acb9dd",serviceWorkerPath:"push/onesignal/OneSignalSDKWorker.js",serviceWorkerParam:{scope:location.pathname.replace(/[^/]*$/,"")+"push/onesignal/"}});res(OS)}catch(e){console.warn(e);res(null)}});
-    const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;sc.onerror=()=>res(null);document.head.append(sc)});
+    OneSignalDeferred.push(async OS=>{try{await OS.init({appId,safari_web_id:"web.onesignal.auto.0d033746-9b8a-4e2f-a0e7-88cee0acb9dd",serviceWorkerPath:"push/onesignal/OneSignalSDKWorker.js",serviceWorkerParam:{scope:location.pathname.replace(/[^/]*$/,"")+"push/onesignal/"}});res(OS)}catch(e){console.warn(e);osErr=String(e&&e.message||e);res(null)}});
+    const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;sc.onerror=()=>{osErr="تعذر تحميل خدمة الإشعارات";res(null)};document.head.append(sc)});
   osP.then(async OS=>{if(!OS)return;try{OS.Notifications.addEventListener("permissionChange",paintPush)}catch(e){}
     if(who()&&!ls("siau-nid")){try{const r=await call("login",{type:"login",who:who(),pin:ls("siau-pin")||""});if(r&&r.nid)ls("siau-nid",r.nid)}catch(e){}}
     osSync();paintPush()})}
 async function osSync(){if(!osP)return;const OS=await osP;if(!OS)return;try{const n=ls("siau-nid");if(who()&&n)await OS.login(n);else await OS.logout()}catch(e){}}
-async function paintPush(){const el=$("#pushb");if(!who()||ls("siau-pushx")==="x"){el.hidden=true;return}
+async function paintPush(){const el=$("#pushb");const px=Number(ls("siau-pushx")||0);if(!who()||(px&&Date.now()-px<3*864e5)){el.hidden=true;return}
   if(isIOS&&!standalone){el.hidden=false;el.innerHTML=`<span class="grow">🔔 لتصلك إشعارات مهامك على iPhone: ثبّت «منجز» على الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من الأيقونة.</span><button type="button" class="btn ghost" id="pushx">لاحقاً</button>`;return}
   const OS=osP&&await osP;if(!OS||!OS.Notifications.isPushSupported()){el.hidden=true;return}
   const perm=OS.Notifications.permission,on=perm&&OS.User.PushSubscription.optedIn;
   if(on){el.hidden=true;return}
   el.hidden=false;el.innerHTML=`<span class="grow">🔔 فعّل الإشعارات ليصلك تنبيه بمهامك كل صباح وعند إسناد مهمة جديدة لك.</span><button type="button" class="btn" id="pushon">تفعيل الإشعارات</button><button type="button" class="btn ghost" id="pushx">لاحقاً</button>`}
 document.addEventListener("click",async e=>{
-  if(e.target.id==="pushx"){ls("siau-pushx","x");$("#pushb").hidden=true;return}
+  if(e.target.id==="pushx"){ls("siau-pushx",String(Date.now()));$("#pushb").hidden=true;return}
   if(e.target.id==="pushon"){const OS=osP&&await osP;if(!OS)return;try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn();await osSync()}catch(x){}
-    if(OS.Notifications.permission)toast("تم تفعيل الإشعارات ✓");else if(Notification&&Notification.permission==="denied")toast("الإشعارات مرفوضة. فعّلها من إعدادات المتصفح للموقع");paintPush()}});
+    if(OS.Notifications.permission)toast("تم تفعيل الإشعارات ✓");if($("#pind").open)pushStatus();else if(Notification&&Notification.permission==="denied")toast("الإشعارات مرفوضة. فعّلها من إعدادات المتصفح للموقع");paintPush()}});
+
+async function pushStatus(){const el=$("#pushst");const set=(t,btn)=>{el.innerHTML=`🔔 <b>الإشعارات:</b> ${t}${btn?` <button type="button" class="btn" id="pushon" style="margin-inline-start:8px;min-height:34px;padding:4px 12px">تفعيل</button>`:""}`};
+  if(!API)return set("غير متاحة في هذه النسخة من الصفحة");
+  if(!osApp0)return set("لم تُفعَّل من الخادم بعد (نسخة Apps Script لا تحتوي App ID أو لم يُنشر إصدار جديد)");
+  if(isIOS&&!standalone)return set("على iPhone افتح «منجز» من أيقونته على الشاشة الرئيسية، لا من Safari");
+  set("جارٍ التحقق…");const OS=osP&&await osP;
+  if(!OS)return set("تعذر تشغيل خدمة الإشعارات"+(osErr?": "+esc(osErr):""));
+  if(!OS.Notifications.isPushSupported())return set("هذا المتصفح لا يدعم الإشعارات");
+  if(typeof Notification!=="undefined"&&Notification.permission==="denied")return set("مرفوضة من إعدادات الجوال أو المتصفح لهذا الموقع. فعّلها من الإعدادات ثم أعد المحاولة");
+  if(OS.Notifications.permission&&OS.User.PushSubscription.optedIn)return set("مفعّلة ✓");
+  set("غير مفعّلة",true)}
 
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-07b";let updBusy=false;
+const APPV="2026-12-07c";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
