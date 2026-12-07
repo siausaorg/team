@@ -189,6 +189,13 @@ main,.day{overscroll-behavior:contain}
   <label class="full">الرمز السري<input name="p" id="whopin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
   <p class="full" id="whoerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
   <div class="acts"><button class="btn ghost" type="button" id="whocancel">لاحقاً</button><button class="btn" type="submit">دخول</button></div></form></dialog>
+<dialog id="pind"><form class="f" id="pinf" method="dialog"><h3>حسابي</h3><p class="full" style="margin:0;color:var(--mut)" id="pinwho"></p>
+  <label class="full">الرمز الحالي<input name="o" id="pino" autocomplete="current-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
+  <label>الرمز الجديد<input name="n" id="pinn" autocomplete="new-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
+  <label>تأكيد الرمز الجديد<input name="c" id="pinc" autocomplete="new-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
+  <p class="full" style="margin:0;color:var(--mut);font-size:13px">4 أرقام، لا تكون متكررة أو متسلسلة مثل 1111 أو 1234، ولا تخبر بها أحداً.</p>
+  <p class="full" id="pinerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
+  <div class="acts"><button class="btn ghost" type="button" id="pinout">تسجيل الخروج</button><button class="btn ghost" type="button" id="pincancel">إلغاء</button><button class="btn" type="submit">تغيير الرمز</button></div></form></dialog>
 <dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
   <label class="full">ما الذي يمنع إنجاز المهمة؟<textarea name="b" rows="3" maxlength="300" required placeholder="مثال: بانتظار رد الصيانة"></textarea></label>
   <div class="acts"><button class="btn ghost" type="button" id="bkcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
@@ -385,7 +392,16 @@ $("#whof").addEventListener("submit",async e=>{e.preventDefault();const n=$("#wh
   catch(x){er.textContent=rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى";er.hidden=false;$("#whopin").select()}
   finally{btn.disabled=false;btn.textContent="دخول"}});
 $("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
-function paintWho(){$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"تغيير المستخدم":"";applyScope()}
+$("#pincancel").onclick=()=>$("#pind").close();
+$("#pinout").onclick=()=>{if(q.length&&!confirm("لديك تعديلات لم تُرسل بعد، وستُرسل بعد دخولك مرة أخرى. هل تريد الخروج؟"))return;logout();$("#pind").close();paintWho();render();toast("تم تسجيل الخروج")};
+$("#pinf").addEventListener("submit",async e=>{e.preventDefault();const o=$("#pino").value.trim(),n=$("#pinn").value.trim(),c=$("#pinc").value.trim(),er=$("#pinerr"),btn=e.target.querySelector("[type=submit]");
+  const bad=m=>{er.textContent=m;er.hidden=false};
+  if(!/^\d{4}$/.test(o)||!/^\d{4}$/.test(n))return bad("الرمز 4 أرقام");if(n!==c)return bad("تأكيد الرمز الجديد غير مطابق");if(n===o)return bad("الرمز الجديد مطابق للحالي");
+  er.hidden=true;btn.disabled=true;btn.textContent="جارٍ الحفظ…";
+  try{await call("changePin",{type:"chpin",who:who(),pin:o,newPin:n});ls("siau-pin",n);$("#pind").close();toast("تم تغيير رمزك السري")}
+  catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
+  finally{btn.disabled=false;btn.textContent="تغيير الرمز"}});
+function paintWho(){$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"حسابي وتغيير الرمز":"";applyScope()}
 function applyScope(){const sc=ls("siau-scope")||"me",w=who();$("#me").value=(sc==="me"&&w)?w:"";$("#scope").hidden=!w;document.querySelectorAll("#scope button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===(w?sc:"all"))))}
 function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
   const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
@@ -430,7 +446,7 @@ document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
   const ph=e.target.closest("[data-ph]");if(ph){if(guard(ph.dataset.ph,()=>pickPhoto(ph.dataset.ph)))pickPhoto(ph.dataset.ph);return}
   const bk=e.target.closest("[data-bk]");if(bk){if(guard(bk.dataset.bk,()=>openBlock(bk.dataset.bk)))openBlock(bk.dataset.bk);return}
   const ub=e.target.closest("[data-unbk]");if(ub){const t=tasks().find(x=>x.id===ub.dataset.unbk);if(!t)return;const run=()=>{const old={block:t.block,blockBy:t.blockBy||"",blockAt:t.blockAt||""};act("patch",t.id,{block:"",blockBy:"",blockAt:""});toast("أُزيل العائق",()=>act("patch",t.id,old))};if(guard(t.id,run))run();return}
-  if(e.target.closest("#iam")){askWho(null);return}
+  if(e.target.closest("#iam")){if(who()){$("#pinf").reset();$("#pinerr").hidden=true;$("#pinwho").textContent="أنت داخل باسم "+who()+".";$("#pind").showModal()}else askWho(null);return}
   if(e.target.closest("#tgo")){cmode="ag";ls("siau-cm",cmode);document.querySelector('.tab[data-v="ag"]').click();closed.delete(today());render();setTimeout(()=>document.querySelector(`details[data-k="${today()}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),60);return}
   const x=e.target.closest("[data-x]");if(x){const t=tasks().find(y=>y.id===x.dataset.x);if(!t)return;const run=()=>{act("del",t.id);const bak={...t};delete bak.id;toast("حُذفت المهمة",()=>act("set",t.id,bak))};if(guard(t.id,run))run();return}
   const pf=e.target.closest("[data-phf]");if(pf){phF=phF===pf.dataset.phf?"":pf.dataset.phf;render();return}
@@ -454,7 +470,7 @@ $("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};
   $("#dlg").close()});
 local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-06a";let updBusy=false;
+const APPV="2026-12-07a";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
