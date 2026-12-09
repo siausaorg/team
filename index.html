@@ -149,6 +149,8 @@ main,.day{overscroll-behavior:contain}
 .up{color:var(--teal);font-weight:700}
 #inst{background:#fff6dc;border:1px solid #f0d78a;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 #inst[hidden]{display:none}
+.cmt{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:100%}.cmm{background:#f1f5f4;border-radius:10px;padding:6px 10px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}.cmm small{display:block;color:var(--mut);font-size:11.5px}
+.cmm.mgr{background:#e3f2ee;border-inline-start:3px solid #0f7c6b}.cmmore{color:var(--mut);font-size:12px}
 .lvb{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;min-height:38px}.lvb[hidden],#lvf label[hidden]{display:none!important}
 .away{background:#fff6e5;border:1px solid #f0d08a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.7}.away[hidden]{display:none}.away b{font-weight:800}.away .up{color:var(--mut);font-size:13px}
 .lvk{display:flex;gap:8px}.lvk label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;cursor:pointer}.lvk label:has(input:checked){background:#e8f4f0;border-color:#0f7c6b}
@@ -216,6 +218,9 @@ main,.day{overscroll-behavior:contain}
   <p class="full" id="lverr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
   <div class="full" id="lvmine"></div>
   <div class="acts"><button class="btn ghost" type="button" id="lvcancel">إغلاق</button><button class="btn" type="submit">تسجيل وإبلاغ المدير</button></div></form></dialog>
+<dialog id="cmd"><form class="f" id="cmf" method="dialog"><h3>تعليق لمدير الوحدة</h3><p class="full" id="cmtt" style="margin:0;color:var(--mut)"></p>
+  <label class="full">تعليقك أو سؤالك<textarea name="t" rows="3" maxlength="1000" required placeholder="مثلاً: هل نستخدم الدولاب الأصفر مؤقتاً؟"></textarea></label>
+  <div class="acts"><button class="btn ghost" type="button" id="cmcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
 <dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
   <label class="full">ما الذي يمنع إنجاز المهمة؟<textarea name="b" rows="3" maxlength="300" required placeholder="مثال: بانتظار رد الصيانة"></textarea></label>
   <div class="acts"><button class="btn ghost" type="button" id="bkcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
@@ -323,9 +328,10 @@ const item=(t,withSel)=>{const st=t.st||"todo",l=t.lab||"",ed=canAct(t);return `
   ${st==="done"&&t.doneBy?`<span class="who-done">✓ ${esc(t.doneBy)} · ${esc(dm(t.doneAt))}</span>`:""}
   ${t.note?`<span class="nt">${esc(t.note)}</span>`:""}
   ${t.block&&st!=="done"?`<span class="blk">عائق: ${esc(t.block)}${t.blockBy?` <small>(${esc(t.blockBy)})</small>`:""}${ed?`<button type="button" data-unbk="${esc(t.id)}">تم حلّه</button>`:""}</span>`:""}
+  ${ed&&(t.cm||[]).length?`<span class="cmt">${t.cm.slice(-3).map(m=>`<span class="cmm ${m.by==="المدير"?"mgr":""}"><small>${m.by==="المدير"?"💬 مدير الوحدة":esc(m.by)} · ${esc(dm(m.at))}</small>${esc(m.t)}</span>`).join("")}${t.cm.length>3?`<small class="cmmore">و${t.cm.length-3} رسائل أقدم</small>`:""}</span>`:""}
   ${(t.photos||[]).length?`<span class="thumbs">${t.photos.slice(-4).map(f=>`<a href="https://drive.google.com/file/d/${esc(f)}/view" target="_blank" rel="noopener"><img loading="lazy" alt="صورة إثبات" src="https://drive.google.com/thumbnail?id=${esc(f)}&sz=w160"></a>`).join("")}</span>`:""}
   ${upl[t.id]?`<span class="up">جارٍ رفع الصورة…</span>`:""}
-  ${ed?`<span class="acts2"><button type="button" class="ab ${(t.photos||[]).length?"on":""}" data-ph="${esc(t.id)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg> صورة${(t.photos||[]).length?` (${t.photos.length})`:""}</button>${st!=="done"?`<button type="button" class="ab" data-bk="${esc(t.id)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 3h2v18H5V3Zm3 1h10l-2 4 2 4H8V4Z"/></svg> عائق</button>`:""}</span>`:""}
+  ${ed?`<span class="acts2"><button type="button" class="ab" data-cmt="${esc(t.id)}">💬 تعليق</button><button type="button" class="ab ${(t.photos||[]).length?"on":""}" data-ph="${esc(t.id)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg> صورة${(t.photos||[]).length?` (${t.photos.length})`:""}</button>${st!=="done"?`<button type="button" class="ab" data-bk="${esc(t.id)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 3h2v18H5V3Zm3 1h10l-2 4 2 4H8V4Z"/></svg> عائق</button>`:""}</span>`:""}
   </div></div>
   ${ed?`<button type="button" class="x" data-x="${esc(t.id)}" aria-label="حذف المهمة">×</button>`:""}</div>`};
 const sortT=L=>L.slice().sort((a,b)=>((a.st==="done")-(b.st==="done"))||String(a.lab).localeCompare(String(b.lab))||((a.ord||0)-(b.ord||0)));
@@ -521,6 +527,14 @@ async function pushStatus(){const el=$("#pushst");const set=(t,btn)=>{el.innerHT
   if(OS.Notifications.permission&&OS.User.PushSubscription.optedIn)return set("مفعّلة ✓");
   set("غير مفعّلة",true)}
 
+/* ===== التعليقات مع مدير الوحدة ===== */
+let cmId="";
+function openCm(id){const t=tasks().find(x=>x.id===id);if(!t)return;cmId=id;$("#cmf").reset();$("#cmtt").textContent=t.t;$("#cmd").showModal()}
+$("#cmcancel").onclick=()=>$("#cmd").close();
+$("#cmf").addEventListener("submit",e=>{e.preventDefault();const t=tasks().find(x=>x.id===cmId),tx=e.target.t.value.trim();if(!t||!tx)return;
+  act("patch",t.id,{cm:[...(t.cm||[]),{by:who(),t:tx.slice(0,1000),at:new Date().toISOString()}]});$("#cmd").close();toast("أُرسل تعليقك لمدير الوحدة")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cmt]");if(!b)return;const id=b.dataset.cmt;if(guard(id,()=>openCm(id)))openCm(id)});
+
 /* ===== الإجازات والاستئذان (خاصة: كل موظف يرى طلباته فقط) ===== */
 try{leaves=JSON.parse(ls("siau-myleaves")||"[]")}catch(e){leaves=[]}
 async function fetchMine(){if(!who()){leaves=[];return}try{const r=await call("myLeaves",{type:"myleaves",who:who(),pin:ls("siau-pin")||""});leaves=(r&&r.leaves)||[];ls("siau-myleaves",JSON.stringify(leaves));render();if($("#lvd").open)lvMine()}catch(e){}}
@@ -551,7 +565,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-lvx]
   b.disabled=true;try{await call("cancelLeave",{type:"leavecancel",who:who(),pin:ls("siau-pin")||"",id:b.dataset.lvx});leaves=leaves.filter(l=>l.id!==b.dataset.lvx);lvMine();render();toast("أُلغي الطلب");lastSig="";load()}catch(x){b.disabled=false;toast(rej(x)?rmsg(x):"تعذر الاتصال")}});
 
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-09c";let updBusy=false;
+const APPV="2026-12-09d";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
