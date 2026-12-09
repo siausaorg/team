@@ -149,6 +149,11 @@ main,.day{overscroll-behavior:contain}
 .up{color:var(--teal);font-weight:700}
 #inst{background:#fff6dc;border:1px solid #f0d78a;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 #inst[hidden]{display:none}
+.lvb{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;min-height:38px}.lvb[hidden],#lvf label[hidden]{display:none!important}
+.away{background:#fff6e5;border:1px solid #f0d08a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.7}.away[hidden]{display:none}.away b{font-weight:800}.away .up{color:var(--mut);font-size:13px}
+.lvk{display:flex;gap:8px}.lvk label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;cursor:pointer}.lvk label:has(input:checked){background:#e8f4f0;border-color:#0f7c6b}
+.lvm{font-size:11px;color:#9a6700;background:#fff3d6;border-radius:6px;padding:1px 5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvi{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.lvi span{flex:1}.lvi button{min-height:32px;padding:4px 10px}
 .pushb{background:#e8f4f0;border:1px solid #b6dccf;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.pushb[hidden]{display:none}.pushb .grow{flex:1 1 200px}.pushb button{min-height:36px;padding:6px 12px}#inst .grow{flex:1 1 200px}#inst button{min-height:36px;padding:6px 12px}
 .cp.bk{border-inline-start-color:#c0392b!important}.cp .bkd{color:#c0392b;font-weight:800;flex:none}
 @keyframes dIn{from{opacity:0;transform:scale(.96)}}
@@ -167,13 +172,14 @@ main,.day{overscroll-behavior:contain}
       <small id="gcnt">جارٍ التحميل…</small></div>
     <div class="gg att" id="gatt"><span>تحتاج انتباه</span><b id="gan">–</b><small id="gad"></small></div>
   </div>
-  <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><span class="scope" id="scope" role="group" aria-label="عرض" hidden><button type="button" data-scope="me" aria-pressed="true">مهامي</button><button type="button" data-scope="all" aria-pressed="false">الكل</button></span><input type="hidden" id="me" value=""><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
+  <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><span class="scope" id="scope" role="group" aria-label="عرض" hidden><button type="button" data-scope="me" aria-pressed="true">مهامي</button><button type="button" data-scope="all" aria-pressed="false">الكل</button></span><input type="hidden" id="me" value=""><button type="button" class="lvb" id="lvbtn" hidden>🏖️ إجازة / استئذان</button><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
 </header>
 <nav class="tabs" role="tablist"><button class="tab" role="tab" data-v="ag" aria-selected="true">التقويم</button><button class="tab" role="tab" data-v="ls" aria-selected="false">المهام</button></nav>
 <main>
   <div id="inst" hidden></div>
   <div id="pushb" class="pushb" hidden></div>
   <div id="note"></div>
+  <div id="away" class="away" hidden></div>
   <section id="today" hidden></section>
   <section id="v-cal">
     <div class="cbar"><span class="seg" id="cm"><button type="button" data-cm="ag" aria-pressed="true">حسب اليوم</button><button type="button" data-cm="wk" aria-pressed="false">أسبوعي</button><button type="button" data-cm="mo" aria-pressed="false">شهري</button></span>
@@ -199,6 +205,17 @@ main,.day{overscroll-behavior:contain}
   <div class="full" id="pushst" style="background:var(--chip,#eef3f1);border-radius:10px;padding:10px 12px;font-size:14px"></div>
   <p class="full" id="pinerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
   <div class="acts"><button class="btn ghost" type="button" id="pinout">تسجيل الخروج</button><button class="btn ghost" type="button" id="pincancel">إلغاء</button><button class="btn" type="submit">تغيير الرمز</button></div></form></dialog>
+<dialog id="lvd"><form class="f" id="lvf" method="dialog"><h3>إجازة أو استئذان</h3>
+  <p class="full" style="margin:0;color:var(--mut)">يُسجَّل فوراً ويُبلَّغ الفريق. مهامك المستحقة أيام الإجازة تُؤجَّل تلقائياً لأول يوم دوام بعدها.</p>
+  <div class="full lvk" role="radiogroup"><label><input type="radio" name="kind" value="إجازة" checked> إجازة</label><label><input type="radio" name="kind" value="استئذان"> استئذان</label></div>
+  <label class="lvday"><span class="lvfrom">من تاريخ</span><input type="date" name="from" required></label>
+  <label class="lvto">إلى تاريخ<input type="date" name="to"></label>
+  <label class="lvt" hidden>من الساعة<input type="time" name="tf" value="08:00"></label>
+  <label class="lvt" hidden>إلى الساعة<input type="time" name="tt" value="10:00"></label>
+  <label class="full">ملاحظة (اختياري)<input name="note" maxlength="200" placeholder="مثلاً: موعد طبي، سفر…"></label>
+  <p class="full" id="lverr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
+  <div class="full" id="lvmine"></div>
+  <div class="acts"><button class="btn ghost" type="button" id="lvcancel">إغلاق</button><button class="btn" type="submit">تسجيل وإبلاغ الفريق</button></div></form></dialog>
 <dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
   <label class="full">ما الذي يمنع إنجاز المهمة؟<textarea name="b" rows="3" maxlength="300" required placeholder="مثال: بانتظار رد الصيانة"></textarea></label>
   <div class="acts"><button class="btn ghost" type="button" id="bkcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
@@ -257,18 +274,18 @@ async function callApi(fn,arg){if(fn==="uploadPhoto"){const r=await fetch(API,{m
   if(fn==="getData"){const r=await fetch(API+"?api=data&t="+Date.now());return r.json()}
   const r=await fetch(API,{method:"POST",body:JSON.stringify(arg)});const j=await r.json();if(j&&j.ok===false)throw new Error(j.msg||"error");return j}
 function call(fn,arg){if(API)return callApi(fn,arg);return new Promise((res,rej)=>{if(window.google&&google.script&&google.script.run){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg)}else if(window.MOCK){MOCK[fn](arg).then(res,rej)}else rej(new Error("offline"))})}
-let lastSig="";
+let lastSig="",leaves=[];
 async function load(){
   if(busy)return;busy=true;
   try{const d=await call("getData");
     if(!d.ok){$("#note").innerHTML=`<div class="msg">${esc(d.msg)}</div>`;$("#sync").textContent="";return}
-    osInit(d.osApp);$("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[]}),same=sig===lastSig&&snap;lastSig=sig;
+    osInit(d.osApp);$("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[],leaves:d.leaves||[]}),same=sig===lastSig&&snap;lastSig=sig;
     if(same){$("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});return}
-    snap=d.snap;pending=d.pending||[];try{ls("siau-cache",sig)}catch(e){}
+    snap=d.snap;pending=d.pending||[];leaves=d.leaves||[];try{ls("siau-cache",sig)}catch(e){}
     const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:(q.some(x=>x.at===a.at&&x.id===a.id)||Date.now()-a.at<120000));
     $("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});qPaint();
     fillPeople();render()}
-  catch(e){if(!snap){try{const c=JSON.parse(ls("siau-cache")||"null");if(c){snap=c.snap;pending=c.pending||[];fillPeople();render()}}catch(x){}}$("#sync").textContent=snap?"لا يوجد اتصال · تعرض آخر نسخة محفوظة":"تعذّر الاتصال، سيُعاد المحاولة";if(q.length)qPaint()}
+  catch(e){if(!snap){try{const c=JSON.parse(ls("siau-cache")||"null");if(c){snap=c.snap;pending=c.pending||[];leaves=c.leaves||[];fillPeople();render()}}catch(x){}}$("#sync").textContent=snap?"لا يوجد اتصال · تعرض آخر نسخة محفوظة":"تعذّر الاتصال، سيُعاد المحاولة";if(q.length)qPaint()}
   finally{busy=false}}
 /* صندوق الصادر: التعديلات التي لم تصل للخادم تُحفظ في الجهاز وتُعاد تلقائياً */
 let q=[];try{q=JSON.parse(ls("siau-q")||"[]")}catch(e){q=[]}
@@ -315,12 +332,12 @@ const sortT=L=>L.slice().sort((a,b)=>((a.st==="done")-(b.st==="done"))||String(a
 
 function render(){
   if(!snap)return;const L=mine(tasks()),td=today();
-  renderToday();renderGauges(td);
+  renderToday();renderGauges(td);renderAway(td);
   if(view==="ag"){
   const grp=(key,title,sub,list,cls)=>{const d=list.filter(t=>t.st==="done").length;return `<details class="ag ${cls||""}" data-k="${esc(key)}" ${closed.has(key)?"":"open"}><summary><b>${title}</b><small>${sub||""}</small><span class="cnt">${d}/${list.length}</span><i class="chev"></i></summary>${closed.has(key)?"":sortT(list).map(t=>item(t,false)).join("")}</details>`};
   let h="";const late=L.filter(t=>t.st!=="done"&&t.due&&t.due<td);if(late.length)h+=grp("late","متأخرة","لم تُنجز في موعدها",late,"late");
   const days=[...new Set(L.filter(t=>t.due&&!(t.st!=="done"&&t.due<td)).map(t=>t.due))].sort();
-  for(const ds of days){const d=new Date(ds+"T12:00");const l=L.filter(t=>t.due===ds&&!(t.st!=="done"&&ds<td));if(!l.length)continue;h+=grp(ds,`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`,ds===td?"اليوم":"",l,ds===td?"tod":"")}
+  for(const ds of days){const d=new Date(ds+"T12:00");const l=L.filter(t=>t.due===ds&&!(t.st!=="done"&&ds<td));if(!l.length)continue;h+=grp(ds,`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`,[ds===td?"اليوم":"",...lvOn(ds).map(x=>(x.kind==="إجازة"?"🏖️ ":"⏰ ")+x.name)].filter(Boolean).join(" · "),l,ds===td?"tod":"")}
   const nd=L.filter(t=>!t.due);if(nd.length)h+=grp("nodate","بدون تاريخ","",nd);
   $("#v-ag").innerHTML=h||`<p class="empty">لا توجد مهام${$("#me").value?" مسندة إليك":""}.</p>`;
   renderGrid(L,td);return}
@@ -361,7 +378,7 @@ function renderGrid(L,td){
   const n=we?7:5,cap=cmode==="mo"?3:99;
   const chip=t=>{const c=labC(t.lab||"");return `<div class="cp ${t.st==="done"?"on":""} ${t.block&&t.st!=="done"?"bk":""}" style="--c:${c}" ${canAct(t)?`data-dg="${esc(t.id)}"`:`data-ro="1"`}><button type="button" class="mk" ${canAct(t)?`data-ck="${esc(t.id)}"`:"disabled"} aria-label="${canAct(t)?"تم الإنجاز":"مهمة موظف آخر"}">${t.st==="done"?"✓":""}</button><span class="cpt" title="${esc(t.t)}">${cmode==="wk"&&t.lab?`<span class="cl" style="--c:${c}">${esc(t.lab)}</span> `:""}${esc(t.t)}</span></div>`};
   $("#v-grid").innerHTML=`<div class="g5 ${cmode==="mo"?"mov":"wkv"}" style="--n:${n}">${days.slice(0,n).map(d=>`<div class="dw">${DOW[d.getDay()]}</div>`).join("")}${days.map(d=>{const ds=fd(d),l=sortT(by[ds]||[]);
-    return `<div class="day ${cmode==="mo"&&d.getMonth()!==cref.getMonth()?"out":""} ${ds===td?"tod":""}" data-day="${ds}" data-pz="${phOf(ds)}"><div class="dn">${cmode==="wk"?DOW[d.getDay()]+" ":""}${d.getDate()}${l.length?` · ${l.filter(t=>t.st==="done").length}/${l.length}`:""}</div>${l.slice(0,cap).map(chip).join("")}${l.length>cap?`<div class="more">+${l.length-cap} أخرى</div>`:""}</div>`}).join("")}</div>`}
+    return `<div class="day ${cmode==="mo"&&d.getMonth()!==cref.getMonth()?"out":""} ${ds===td?"tod":""}" data-day="${ds}" data-pz="${phOf(ds)}"><div class="dn">${cmode==="wk"?DOW[d.getDay()]+" ":""}${d.getDate()}${l.length?` · ${l.filter(t=>t.st==="done").length}/${l.length}`:""}</div>${lvOn(ds).map(x=>`<div class="lvm" title="${esc(x.kind+": "+x.name)}">${x.kind==="إجازة"?"🏖️":"⏰"} ${esc(x.name.split(" ")[0])}</div>`).join("")}${l.slice(0,cap).map(chip).join("")}${l.length>cap?`<div class="more">+${l.length-cap} أخرى</div>`:""}</div>`}).join("")}</div>`}
 
 /* سحب وإفلات المهام بين الأيام */
 let dg=null,noClick=false;
@@ -404,7 +421,7 @@ $("#pinf").addEventListener("submit",async e=>{e.preventDefault();const o=$("#pi
   try{await call("changePin",{type:"chpin",who:who(),pin:o,newPin:n});ls("siau-pin",n);$("#pind").close();toast("تم تغيير رمزك السري")}
   catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
   finally{btn.disabled=false;btn.textContent="تغيير الرمز"}});
-function paintWho(){setTimeout(paintPush,0);$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"حسابي وتغيير الرمز":"";applyScope()}
+function paintWho(){$("#lvbtn").hidden=!who();setTimeout(paintPush,0);$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"حسابي وتغيير الرمز":"";applyScope()}
 function applyScope(){const sc=ls("siau-scope")||"me",w=who();$("#me").value=(sc==="me"&&w)?w:"";$("#scope").hidden=!w;document.querySelectorAll("#scope button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===(w?sc:"all"))))}
 function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
   const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
@@ -504,13 +521,39 @@ async function pushStatus(){const el=$("#pushst");const set=(t,btn)=>{el.innerHT
   if(OS.Notifications.permission&&OS.User.PushSubscription.optedIn)return set("مفعّلة ✓");
   set("غير مفعّلة",true)}
 
+/* ===== الإجازات والاستئذان ===== */
+const lvOn=ds=>leaves.filter(l=>l.from<=ds&&l.to>=ds);
+const lvDay=ds=>{const d=new Date(ds+"T12:00");return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]};
+const lvTxt=l=>l.kind==="استئذان"?`${lvDay(l.from)} من ${l.tf} إلى ${l.tt}`:(l.from===l.to?lvDay(l.from):`حتى ${lvDay(l.to)}`);
+function renderAway(td){const el=$("#away"),now=lvOn(td),wk=addD(td,7),up=leaves.filter(l=>l.from>td&&l.from<=wk).sort((a,b)=>a.from.localeCompare(b.from));
+  if(!now.length&&!up.length){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=(now.length?`<div><b>غائبون اليوم:</b> ${now.map(l=>`${l.kind==="إجازة"?"🏖️":"⏰"} ${esc(l.name)} <span class="up">(${l.kind} ${esc(l.kind==="استئذان"?l.tf+"–"+l.tt:lvTxt(l))})</span>`).join(" · ")}</div>`:"")
+   +(up.length?`<div class="up">قادمة: ${up.map(l=>`${esc(l.name)} — ${l.kind} ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" "+lvTxt(l)))}`).join(" · ")}</div>`:"")}
+function addD(ds,n){const d=new Date(ds+"T12:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function lvKind(){const k=$("#lvf").kind.value,isP=k==="استئذان";document.querySelectorAll(".lvt").forEach(e=>e.hidden=!isP);$(".lvto").hidden=isP;$(".lvfrom").textContent=isP?"التاريخ":"من تاريخ"}
+function lvMine(){const td=today(),m=leaves.filter(l=>l.name===who()&&l.to>=td).sort((a,b)=>a.from.localeCompare(b.from));
+  $("#lvmine").innerHTML=m.length?`<b style="font-size:14px">طلباتك القادمة</b>`+m.map(l=>`<div class="lvi"><span>${l.kind==="إجازة"?"🏖️":"⏰"} ${l.kind} · ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" إلى "+lvDay(l.to)))}</span><button type="button" class="btn ghost" data-lvx="${esc(l.id)}">إلغاء</button></div>`).join(""):""}
+function openLeave(){if(!who()){askWho(openLeave);return}const f=$("#lvf");f.reset();let d=addD(today(),1);while([5,6].includes(new Date(d+"T12:00").getDay()))d=addD(d,1);f.from.value=d;f.to.value=d;f.from.min=today();f.to.min=today();$("#lverr").hidden=true;lvKind();lvMine();$("#lvd").showModal()}
+$("#lvbtn").onclick=openLeave;$("#lvcancel").onclick=()=>$("#lvd").close();
+$("#lvf").addEventListener("change",e=>{if(e.target.name==="kind")lvKind();if(e.target.name==="from"&&$("#lvf").to.value<e.target.value)$("#lvf").to.value=e.target.value});
+$("#lvf").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,er=$("#lverr"),btn=f.querySelector("[type=submit]"),k=f.kind.value;
+  const bad=m=>{er.textContent=m;er.hidden=false};
+  if(!f.from.value)return bad("اختر التاريخ");if(k==="إجازة"&&f.to.value&&f.to.value<f.from.value)return bad("تاريخ النهاية قبل البداية");if(k==="استئذان"&&!(f.tt.value>f.tf.value))return bad("وقت النهاية يجب أن يكون بعد البداية");
+  er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التسجيل…";
+  try{const r=await call("addLeave",{type:"leave",who:who(),pin:ls("siau-pin")||"",kind:k,from:f.from.value,to:k==="إجازة"?(f.to.value||f.from.value):f.from.value,tf:f.tf.value,tt:f.tt.value,note:f.note.value.trim()});
+    $("#lvd").close();toast(`سُجّل ${k==="إجازة"?"طلب الإجازة":"الاستئذان"} وأُبلغ الفريق`+(r&&r.moved?` · أُجّلت ${r.moved} ${r.moved>2?"مهام":"مهمة"} إلى ${lvDay(r.back)}`:""));lastSig="";load()}
+  catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
+  finally{btn.disabled=false;btn.textContent="تسجيل وإبلاغ الفريق"}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-lvx]");if(!b)return;if(!confirm("إلغاء هذا الطلب؟ سيُبلَّغ الفريق بالإلغاء. المهام المؤجلة تبقى في مواعيدها الجديدة."))return;
+  b.disabled=true;try{await call("cancelLeave",{type:"leavecancel",who:who(),pin:ls("siau-pin")||"",id:b.dataset.lvx});leaves=leaves.filter(l=>l.id!==b.dataset.lvx);lvMine();render();toast("أُلغي الطلب");lastSig="";load()}catch(x){b.disabled=false;toast(rej(x)?rmsg(x):"تعذر الاتصال")}});
+
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-07c";let updBusy=false;
+const APPV="2026-12-09a";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
 setTimeout(checkUpd,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
-paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];leaves=c.leaves||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
