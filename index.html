@@ -53,6 +53,7 @@ textarea{min-height:88px;resize:vertical}
 .hide{display:none!important}.sp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mt{margin-top:12px}
 a.lnk{color:var(--faint);font-size:12.5px;text-decoration:none;border-bottom:1px dotted var(--faint)}
 @media(prefers-reduced-motion:reduce){.btn,.toast{transition:opacity .2s}}
+.dev.off{opacity:.5}.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.ch{font-size:11px;color:var(--faint);text-align:center}.cd{position:relative;aspect-ratio:1;border:1px solid var(--line,#26384b);background:transparent;color:inherit;border-radius:8px;font:inherit;font-size:13px;padding:0;display:flex;align-items:center;justify-content:center}.cd.e{border:0}.cd.tod{border-color:var(--accent)}.cd.sel{background:var(--accent);color:#06181c}.cd i{position:absolute;bottom:2px;inset-inline:0;font-style:normal;font-size:10px;color:var(--accent)}.cd.sel i{color:#06181c}details.grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px}details.grp>summary::-webkit-details-marker{display:none}.grp.hide{display:none}
 </style>
 </head>
 <body>
@@ -94,29 +95,23 @@ function load(k){try{return JSON.parse(sessionStorage.getItem(k));}catch(e){retu
 function busy(btn,fn){return async()=>{btn.disabled=true;try{await fn();}catch(e){toast(e.message,true);}btn.disabled=false;};}
 
 /* ===== اختيار الأجهزة (مكوّن) ===== */
-function devPicker(id,zone,selected){
-  const list = zone?zone.list:[];
-  const sel = new Set((selected||[]).map(Number));
-  const body = list.map(d=>`<label class="dev" data-t="${esc((d[1]+' '+(d[4]||'')).toLowerCase())}"><input type="checkbox" value="${d[0]}"${sel.has(d[0])?' checked':''} onchange="devCount('${id}')"><span><span class="n">${esc(d[1])}</span><br><span class="m">#${d[0]}</span> <span class="chip" style="padding:0 8px;font-size:11.5px">${esc(d[4]||'')}</span></span></label>`).join('');
-  return `<div class="dev-tools"><input type="search" placeholder="ابحث باسم الجهاز أو نوعه…" oninput="devFilter('${id}',this.value)" aria-label="بحث"><button type="button" class="btn sm" onclick="devAll('${id}',true)">تحديد الكل</button><button type="button" class="btn sm" onclick="devAll('${id}',false)">مسح</button></div>
-  <div class="sub" style="margin:0 0 8px">اختر جهازاً أو أكثر — المختار: <span class="cnt" id="${id}-c">${sel.size}</span> من ${list.length}</div>
-  <div class="dev-box" id="${id}">${list.length?body:'<div style="padding:16px;color:var(--faint)">اختر المعمل أولاً</div>'}</div>`;
+function devPicker(id,selected,locked){
+  const sel = new Set((selected||[]).map(Number)), lock = new Set((locked||[]).map(Number));
+  const secs = zones.map((z,i)=>{
+    const n = z.list.filter(d=>sel.has(d[0])).length;
+    const rows = z.list.map(d=>`<label class="dev${lock.has(d[0])?' off':''}" data-t="${esc((d[1]+' '+(d[4]||'')+' '+z.loc).toLowerCase())}"><input type="checkbox" value="${d[0]}"${sel.has(d[0])?' checked':''}${lock.has(d[0])?' disabled':''} onchange="devCount('${id}')"><span><span class="n">${esc(d[1])}</span><br><span class="m">#${d[0]}</span> <span class="chip" style="padding:0 8px;font-size:11.5px">${esc(d[4]||'')}</span>${lock.has(d[0])?' <span class="m">(مسجّل لديك)</span>':''}</span></label>`).join('');
+    return `<details class="grp" data-i="${i}"${n?' open':''}><summary class="grp-h"><span>${esc(z.loc)}</span><span class="m"><span class="gc">${n}</span>/${z.list.length}</span></summary><div class="sp" style="padding:6px 8px"><button type="button" class="btn sm" onclick="grpAll('${id}',${i},true)">تحديد الكل</button><button type="button" class="btn sm" onclick="grpAll('${id}',${i},false)">مسح</button></div>${rows}</details>`;
+  }).join('');
+  return `<div class="dev-tools"><input type="search" placeholder="ابحث باسم الجهاز أو المعمل…" oninput="devFilter('${id}',this.value)" aria-label="بحث"><button type="button" class="btn sm" onclick="devAll('${id}',false)">مسح الكل</button></div>
+  <div class="sub" style="margin:0 0 8px">اختر أجهزة من معمل واحد أو عدة معامل — المختار: <span class="cnt" id="${id}-c">${sel.size}</span> من ${DEVICES.length}</div>
+  <div class="dev-box" id="${id}">${secs}</div>`;
 }
-function devFilter(id,q){q=q.trim().toLowerCase();document.querySelectorAll('#'+id+' .dev').forEach(e=>e.classList.toggle('hide',!!q&&e.dataset.t.indexOf(q)<0));}
-function devAll(id,on){document.querySelectorAll('#'+id+' .dev:not(.hide) input').forEach(i=>i.checked=on);devCount(id);}
-function devCount(id){const c=$('#'+id+'-c');if(c)c.textContent=document.querySelectorAll('#'+id+' input:checked').length;}
+function devFilter(id,q){q=q.trim().toLowerCase();document.querySelectorAll('#'+id+' .grp').forEach(g=>{let any=false;g.querySelectorAll('.dev').forEach(e=>{const h=!!q&&e.dataset.t.indexOf(q)<0;e.classList.toggle('hide',h);if(!h)any=true;});g.classList.toggle('hide',!any);if(q&&any)g.open=true;});}
+function grpAll(id,i,on){document.querySelectorAll('#'+id+' .grp[data-i="'+i+'"] .dev:not(.hide) input:not(:disabled)').forEach(x=>x.checked=on);devCount(id);}
+function devAll(id,on){document.querySelectorAll('#'+id+' .dev:not(.hide) input:not(:disabled)').forEach(i=>i.checked=on);devCount(id);}
+function devCount(id){const c=$('#'+id+'-c');if(c)c.textContent=document.querySelectorAll('#'+id+' input:checked').length;document.querySelectorAll('#'+id+' .grp').forEach(g=>{const e=g.querySelector('.gc');if(e)e.textContent=g.querySelectorAll('input:checked').length;});}
 function devVals(id){return [...document.querySelectorAll('#'+id+' input:checked')].map(i=>Number(i.value));}
-function zoneSelects(prefix,cur,onchange,exclude){
-  const lab = cur?cur.lab:labs[0];
-  return `<div class="row"><div class="f"><label for="${prefix}-lab">الوحدة</label><select id="${prefix}-lab" onchange="${onchange}(true)">${labs.map(l=>`<option${l===lab?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
-  <div class="f"><label for="${prefix}-loc">المعمل / المنطقة</label><select id="${prefix}-loc" onchange="${onchange}(false)"></select></div></div>`;
-}
-function fillLocs(prefix,cur,exclude){
-  const lab=$('#'+prefix+'-lab').value, sel=$('#'+prefix+'-loc');
-  const opts = zones.filter(z=>z.lab===lab && !(exclude&&exclude.lab===z.lab&&exclude.loc===z.loc));
-  sel.innerHTML = '<option value="">اختر…</option>'+opts.map(z=>`<option value="${esc(z.loc)}"${cur&&cur.loc===z.loc?' selected':''}>${esc(z.loc)} (${z.list.length} جهاز)</option>`).join('');
-}
-
+function labsOf(sns){const set=new Set((sns||[]).map(Number));return zones.filter(z=>z.list.some(d=>set.has(d[0]))).map(z=>z.loc).join(' + ');}
 /* ===== الواجهة العامة ===== */
 let mode = 'register';
 let me = load('me'); let prof = load('prof');
@@ -125,8 +120,8 @@ function render(){
   $('#adminlink').textContent = adm?'العودة لصفحة الطلاب':'دخول المسؤول'; $('#adminlink').href = adm?'#':'#admin';
   if(adm){ return renderAdmin(); }
   if(me&&prof) return renderHome();
-  $('#view').innerHTML = `<div class="tabs"><button class="tab${mode==='register'?' on':''}" onclick="mode='register';render()">تسجيل جديد</button><button class="tab${mode==='login'?' on':''}" onclick="mode='login';render()">دخول الطالب</button></div><div id="body"></div>`;
-  mode==='register'?renderRegister():renderLogin();
+  $('#view').innerHTML = `<div class="tabs"><button class="tab${mode==='register'?' on':''}" onclick="mode='register';render()">تسجيل جديد</button><button class="tab${mode==='login'?' on':''}" onclick="mode='login';render()">دخول الطالب</button><button class="tab${mode==='cal'?' on':''}" onclick="mode='cal';render()">تقويم الحجوزات</button></div><div id="body"></div>`;
+  mode==='register'?renderRegister():mode==='login'?renderLogin():renderCalendar($('#body'));
 }
 window.addEventListener('hashchange',render);
 
@@ -136,22 +131,16 @@ function renderRegister(){
   <div class="row"><div class="f"><label for="r-phone">الجوال</label><input id="r-phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></div><div class="f"><label for="r-email">البريد الإلكتروني (اختياري — لإرسال الرمز)</label><input id="r-email" type="email" dir="ltr" autocapitalize="none"></div></div>
   <div class="row"><div class="f"><label for="r-prog">البرنامج</label><select id="r-prog"><option value="">اختر…</option>${PROGRAMS.map(p=>`<option>${esc(p)}</option>`).join('')}</select></div><div class="f"><label for="r-sup">المشرف / الدكتور المسؤول</label><input id="r-sup"></div></div>
   <div class="f"><label for="r-proj">عنوان المشروع</label><input id="r-proj"></div>
-  <h2 style="margin-top:8px;font-size:15px">مكان التدريب</h2>${zoneSelects('r',null,'regZone')}
-  <label>الأجهزة التي ستعمل عليها</label><div id="r-dev">${devPicker('rd',null,[])}</div>
+  <h2 style="margin-top:8px;font-size:15px">الأجهزة التي ستعمل عليها</h2><div class="sub">الوحدة: SIAU — افتح أي معمل واختر أجهزته، ويمكنك الاختيار من أكثر من معمل.</div><div id="r-dev">${devPicker('rd',[])}</div>
   <div class="row mt"><div class="f"><label for="r-from">تاريخ البدء</label><input id="r-from" type="date" value="${today()}"></div><div class="f"><label for="r-to">تاريخ الانتهاء المتوقع</label><input id="r-to" type="date"></div></div>
-  <label class="agree"><input type="checkbox" id="r-agree"><span>أتعهد بالعمل في المنطقة وعلى الأجهزة المسجّلة فقط، وأن استخدام أي منطقة أو معمل آخر يتطلب رفع طلب والحصول على موافقة مسبقة.</span></label>
+  <label class="agree"><input type="checkbox" id="r-agree"><span>أتعهد بالعمل على الأجهزة المسجّلة فقط، وأن استخدام أي جهاز أو معمل غير مسجّل يتطلب رفع طلب والحصول على موافقة مسبقة.</span></label>
   <button class="btn pri" id="r-go">تسجيل</button></div>`;
-  fillLocs('r'); $('#r-go').onclick = ev=>busy(ev.target,doRegister)();
-}
-function regZone(labChanged){
-  if(labChanged) fillLocs('r');
-  const z = zoneOf($('#r-lab').value,$('#r-loc').value);
-  $('#r-dev').innerHTML = devPicker('rd',z,[]);
+  $('#r-go').onclick = ev=>busy(ev.target,doRegister)();
 }
 async function doRegister(){
   const v = id=>$('#'+id).value.trim();
   const sidVal = v('r-sid');
-  const r = await api('register',{name:v('r-name'),sid:v('r-sid'),phone:v('r-phone'),email:v('r-email'),program:v('r-prog'),supervisor:v('r-sup'),project:v('r-proj'),lab:v('r-lab'),loc:v('r-loc'),sns:devVals('rd'),from:v('r-from'),to:v('r-to'),agree:$('#r-agree').checked});
+  const r = await api('register',{name:v('r-name'),sid:v('r-sid'),phone:v('r-phone'),email:v('r-email'),program:v('r-prog'),supervisor:v('r-sup'),project:v('r-proj'),sns:devVals('rd'),from:v('r-from'),to:v('r-to'),agree:$('#r-agree').checked});
   $('#view').innerHTML = `<div class="panel"><h2>تم التسجيل ✓</h2><div class="sub">هذا رمز دخولك. احفظه الآن — تحتاجه لتعديل بياناتك أو رفع طلب منطقة / معمل آخر.</div><div class="code">${esc(r.code)}</div><div class="note w">الرقم الجامعي: <b dir="ltr">${esc(sidVal)}</b> — سجّل لقطة شاشة لهذا الرمز.</div><div class="sp"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(r.code)}').then(()=>toast('تم النسخ'))">نسخ الرمز</button><button class="btn pri" id="enter">دخول إلى حسابي</button></div></div>`;
   const sid=sidVal, code=r.code;
   $('#enter').onclick = ev=>busy(ev.target,async()=>{await doLogin(sid,code);})();
@@ -170,15 +159,17 @@ async function refresh(r){ prof=r; save('prof',prof); render(); }
 
 /* ===== حساب الطالب ===== */
 function renderHome(){
-  const s=prof.student, z=zoneOf(s.lab,s.loc);
+  const s=prof.student;
   const devs = s.sns.map(devBySn).filter(Boolean);
   const pend = prof.requests.filter(r=>r.status==='pending').length;
   $('#view').innerHTML = `<div class="panel"><div class="sp"><div><h2>${esc(s.name)}</h2><div class="sub" style="margin:0">${esc(s.program)} · <span dir="ltr">${esc(s.sid)}</span></div></div><button class="btn sm" onclick="logout()">خروج</button></div>
-  <div class="kv"><div><small>منطقة التدريب</small><b>${esc(zlabel(s.lab,s.loc))}</b></div><div><small>المشروع</small><b>${esc(s.project)}</b></div><div><small>المشرف</small><b>${esc(s.supervisor)}</b></div><div><small>الفترة</small><b>${esc(s.from)} ← ${esc(s.to||'مفتوحة')}</b></div></div></div>
-  <div class="panel"><div class="sp"><div><h2>أجهزتي <span class="cnt">${devs.length}</span></h2><div class="sub" style="margin:0">أجهزة منطقتك المسجّلة فقط</div></div><button class="btn sm" onclick="editMine()">تعديل</button></div><div class="chips">${devs.map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div><div id="edit"></div></div>
+  <div class="kv"><div><small>معامل التدريب</small><b>${esc(s.loc)}</b></div><div><small>المشروع</small><b>${esc(s.project)}</b></div><div><small>المشرف</small><b>${esc(s.supervisor)}</b></div><div><small>الفترة</small><b>${esc(s.from)} ← ${esc(s.to||'مفتوحة')}</b></div></div></div>
+  <div class="panel"><div class="sp"><div><h2>أجهزتي <span class="cnt">${devs.length}</span></h2><div class="sub" style="margin:0">الأجهزة المسجّلة باسمك</div></div><button class="btn sm" onclick="editMine()">تعديل</button></div><div class="chips">${devs.map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div><div id="edit"></div></div>
   ${prof.access.length?`<div class="panel"><h2>صلاحيات إضافية معتمدة</h2><div class="sub">مناطق / معامل أخرى وافق عليها المسؤول (سارية حتى التاريخ المذكور)</div>${prof.access.map(a=>`<div class="item"><div class="h"><b>${esc(zlabel(a.lab,a.loc))}</b><span class="badge b-approved">سارية حتى ${esc(a.to)}</span></div><div class="chips">${a.sns.map(devBySn).filter(Boolean).map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div></div>`).join('')}</div>`:''}
-  <div class="panel"><div class="sp"><div><h2>طلب منطقة / معمل آخر</h2><div class="sub" style="margin:0">للعمل خارج منطقتك المسجّلة يلزم موافقة مسبقة</div></div><button class="btn pri sm" onclick="newReq()">طلب جديد</button></div><div id="reqform"></div>
+  <div class="panel" id="home-cal"></div>
+  <div class="panel"><div class="sp"><div><h2>طلب أجهزة إضافية</h2><div class="sub" style="margin:0">للعمل على أجهزة غير مسجّلة باسمك يلزم موافقة مسبقة</div></div><button class="btn pri sm" onclick="newReq()">طلب جديد</button></div><div id="reqform"></div>
   <div class="mt">${prof.requests.length?prof.requests.map(reqCard).join(''):'<div class="sub">لا توجد طلبات.</div>'}</div></div>`;
+  renderCalendar($('#home-cal'),true);
 }
 function reqCard(r){
   return `<div class="item"><div class="h"><div><b>${esc(zlabel(r.lab,r.loc))}</b><div class="sub" style="margin:0">${esc(r.id)} · ${esc(r.from)} ← ${esc(r.to)}</div></div><span class="badge b-${esc(r.status)}">${esc(STATUS[r.status]||r.status)}</span></div>
@@ -187,24 +178,53 @@ function reqCard(r){
   ${r.status==='pending'?`<button class="btn bad sm mt" onclick="cancelReq('${esc(r.id)}',this)">إلغاء الطلب</button>`:''}</div>`;
 }
 function editMine(){
-  const s=prof.student, z=zoneOf(s.lab,s.loc);
+  const s=prof.student;
   $('#edit').innerHTML = `<div class="item"><div class="row"><div class="f"><label for="e-proj">عنوان المشروع</label><input id="e-proj" value="${esc(s.project)}"></div><div class="f"><label for="e-sup">المشرف</label><input id="e-sup" value="${esc(s.supervisor)}"></div></div>
   <div class="row"><div class="f"><label for="e-phone">الجوال</label><input id="e-phone" type="tel" dir="ltr" value="${esc(s.phone)}"></div><div class="f"><label for="e-to">تاريخ الانتهاء</label><input id="e-to" type="date" value="${esc(s.to)}"></div></div>
-  ${devPicker('ed',z,s.sns)}<div class="sp mt"><button class="btn pri" id="e-go">حفظ</button><button class="btn" onclick="$('#edit').innerHTML=''">إلغاء</button></div></div>`;
+  ${devPicker('ed',s.sns)}<div class="sp mt"><button class="btn pri" id="e-go">حفظ</button><button class="btn" onclick="$('#edit').innerHTML=''">إلغاء</button></div></div>`;
   $('#e-go').onclick = ev=>busy(ev.target,async()=>{const v=id=>$('#'+id).value.trim();const r=await api('updateMine',{sid:me.sid,code:me.code,project:v('e-proj'),supervisor:v('e-sup'),phone:v('e-phone'),to:v('e-to'),sns:devVals('ed')});toast('تم الحفظ');refresh(r);})();
 }
 function newReq(){
-  const s=prof.student; const own={lab:s.lab,loc:s.loc};
-  $('#reqform').innerHTML = `<div class="item"><div class="note i">منطقتك الحالية: <b>${esc(zlabel(s.lab,s.loc))}</b>. اختر المنطقة / المعمل الذي تريد العمل فيه والأجهزة المطلوبة. لا يُسمح بالدخول قبل الموافقة.</div>
-  ${zoneSelects('q',{lab:s.lab},'reqZone')}<div id="q-dev">${devPicker('qd',null,[])}</div>
+  const s=prof.student;
+  $('#reqform').innerHTML = `<div class="item"><div class="note i">أجهزتك المسجّلة في: <b>${esc(s.loc)}</b>. اختر الأجهزة الإضافية (من أي معمل) التي تريد العمل عليها. لا يُسمح بالاستخدام قبل الموافقة.</div>
+  <div id="q-dev">${devPicker('qd',[],s.sns)}</div>
   <div class="row mt"><div class="f"><label for="q-from">من</label><input id="q-from" type="date" value="${today()}"></div><div class="f"><label for="q-to">إلى</label><input id="q-to" type="date"></div></div>
   <div class="f"><label for="q-why">سبب الطلب</label><textarea id="q-why" placeholder="مثال: أحتاج جهاز PCR لإكمال المرحلة الثانية من المشروع…"></textarea></div>
   <div class="sp"><button class="btn pri" id="q-go">إرسال الطلب</button><button class="btn" onclick="$('#reqform').innerHTML=''">إلغاء</button></div></div>`;
-  fillLocs('q',null,own); window._own=own;
-  $('#q-go').onclick = ev=>busy(ev.target,async()=>{const v=id=>$('#'+id).value.trim();const r=await api('submitRequest',{sid:me.sid,code:me.code,lab:v('q-lab'),loc:v('q-loc'),sns:devVals('qd'),from:v('q-from'),to:v('q-to'),reason:v('q-why')});toast('تم إرسال الطلب — بانتظار موافقة المسؤول');refresh(r);})();
+  $('#q-go').onclick = ev=>busy(ev.target,async()=>{const v=id=>$('#'+id).value.trim();const r=await api('submitRequest',{sid:me.sid,code:me.code,sns:devVals('qd'),from:v('q-from'),to:v('q-to'),reason:v('q-why')});toast('تم إرسال الطلب — بانتظار موافقة المسؤول');refresh(r);})();
 }
-function reqZone(labChanged){ if(labChanged) fillLocs('q',null,window._own); const z=zoneOf($('#q-lab').value,$('#q-loc').value); $('#q-dev').innerHTML=devPicker('qd',z,[]); }
 async function cancelReq(id,btn){ busy(btn,async()=>{const r=await api('cancelRequest',{sid:me.sid,code:me.code,id});toast('تم إلغاء الطلب');refresh(r);})(); }
+
+
+/* ===== تقويم الحجوزات (مستورد من نظام الحجز) ===== */
+let calData=null, calM=new Date(), calSel='', calLab='', calQ='';
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], DAYS=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+async function renderCalendar(el,compact){
+  el.innerHTML='<div class="sub">جاري تحميل الحجوزات…</div>';
+  if(!calData){ try{ calData=await api('bookings',{}); }catch(e){ el.innerHTML='<div class="note w">تعذّر تحميل الحجوزات.</div>'; return; } }
+  drawCal(el,compact);
+}
+function drawCal(el,compact){
+  const y=calM.getFullYear(), m=calM.getMonth(), first=new Date(y,m,1).getDay(), n=new Date(y,m+1,0).getDate();
+  const q=calQ.trim().toLowerCase();
+  const list=calData.bookings.filter(b=>(!calLab||b.lab===calLab)&&(!q||(b.name+' '+b.who+' '+b.lab).toLowerCase().indexOf(q)>=0));
+  const on=(b,d)=>b.from<=d&&b.to>=d;
+  let cells='';
+  for(let i=0;i<first;i++) cells+='<div class="cd e"></div>';
+  for(let d=1;d<=n;d++){ const k=iso(y,m,d), c=list.filter(b=>on(b,k)).length; cells+=`<button class="cd${k===calSel?' sel':''}${k===today()?' tod':''}" onclick="calSel='${k}';drawCal(this.closest('[data-cal]'),${!!compact})"><span>${d}</span>${c?`<i>${c}</i>`:''}</button>`; }
+  const shown = calSel? list.filter(b=>on(b,calSel)) : list.filter(b=>b.to>=iso(y,m,1)&&b.from<=iso(y,m,n));
+  shown.sort((a,b)=>(a.from+a.t1).localeCompare(b.from+b.t1));
+  const upd = calData.updated?`آخر تحديث للحجوزات: ${esc(calData.updated)}`:'لم تُستورد حجوزات بعد';
+  el.setAttribute('data-cal','1');
+  el.innerHTML=`<div class="sp"><div><h2>تقويم حجوزات الأجهزة</h2><div class="sub" style="margin:0">${upd}</div></div></div>
+  <div class="row mt"><div class="f"><label for="c-lab">المعمل</label><select id="c-lab" onchange="calLab=this.value;drawCal(this.closest('[data-cal]'),${!!compact})"><option value="">كل المعامل</option>${zones.map(z=>`<option${z.loc===calLab?' selected':''}>${esc(z.loc)}</option>`).join('')}</select></div><div class="f"><label for="c-q">بحث</label><input id="c-q" type="search" value="${esc(calQ)}" placeholder="جهاز أو باحث…" oninput="calQ=this.value;clearTimeout(calSearch.t);calSearch.t=setTimeout(()=>{const e=$('#c-q').closest('[data-cal]');drawCal(e,${!!compact});const i=$('#c-q');i.focus();i.setSelectionRange(i.value.length,i.value.length);},250)"></div></div>
+  <div class="sp mt"><button class="btn sm" onclick="calM=new Date(${y},${m+1},1);calSel='';drawCal(this.closest('[data-cal]'),${!!compact})">الشهر التالي ›</button><b>${MONTHS[m]} ${y}</b><button class="btn sm" onclick="calM=new Date(${y},${m-1},1);calSel='';drawCal(this.closest('[data-cal]'),${!!compact})">‹ الشهر السابق</button></div>
+  <div class="calg">${DAYS.map(d=>`<div class="ch">${d}</div>`).join('')}${cells}</div>
+  <div class="sp mt"><b style="font-size:14px">${calSel?'حجوزات '+esc(calSel):'حجوزات الشهر'} (${shown.length})</b>${calSel?`<button class="btn sm" onclick="calSel='';drawCal(this.closest('[data-cal]'),${!!compact})">عرض الشهر كاملاً</button>`:''}</div>
+  ${shown.length?shown.map(b=>`<div class="item"><div class="h"><div><b>${esc(b.name)}</b><div class="sub" style="margin:0">${esc(b.lab)} · #${esc(b.sn)}</div></div><span class="badge ${b.returned?'b-cancelled':'b-approved'}">${b.returned?'أُرجع':'محجوز'}</span></div><div class="sub" style="margin:6px 0 0">${esc(b.from)}${b.to!==b.from?' ← '+esc(b.to):''} · ${esc(b.t1)} – ${esc(b.t2)}<br>${esc(b.who)}${b.project?' — '+esc(b.project):''}</div></div>`).join(''):'<div class="sub">لا توجد حجوزات.</div>'}`;
+}
+function calSearch(){}
 
 /* ===== المسؤول ===== */
 let adm = null, admTab='pending', admQ='';
@@ -216,19 +236,23 @@ function renderAdmin(){
   }
   const reqs = adm.requests, st = adm.students;
   const pend = reqs.filter(r=>r.status==='pending');
-  const shown = admTab==='pending'?pend:admTab==='all'?reqs:null;
+  const shown = admTab==='pending'?pend:admTab==='all'?reqs:null; const isBk = admTab==='bk';
   const q = admQ.trim().toLowerCase();
   const stf = st.filter(s=>!q||[s.name,s.sid,s.project,s.supervisor,s.loc,s.lab].join(' ').toLowerCase().indexOf(q)>=0);
-  $('#view').innerHTML = `<div class="tabs"><button class="tab${admTab==='pending'?' on':''}" onclick="admTab='pending';renderAdmin()">بانتظار القرار (${pend.length})</button><button class="tab${admTab==='all'?' on':''}" onclick="admTab='all';renderAdmin()">كل الطلبات</button><button class="tab${admTab==='students'?' on':''}" onclick="admTab='students';renderAdmin()">الطلاب (${st.length})</button></div>
+  $('#view').innerHTML = `<div class="tabs"><button class="tab${admTab==='pending'?' on':''}" onclick="admTab='pending';renderAdmin()">بانتظار القرار (${pend.length})</button><button class="tab${admTab==='all'?' on':''}" onclick="admTab='all';renderAdmin()">كل الطلبات</button><button class="tab${admTab==='students'?' on':''}" onclick="admTab='students';renderAdmin()">الطلاب (${st.length})</button><button class="tab${admTab==='bk'?' on':''}" onclick="admTab='bk';renderAdmin()">استيراد الحجوزات</button></div>
   <div class="sp" style="margin-bottom:12px"><div class="f" style="margin:0;flex:1 1 100%"><input id="a-by" placeholder="اسمك (يُسجّل مع القرار)" value="${esc(localStorage.getItem('by')||'')}" onchange="try{localStorage.setItem('by',this.value)}catch(e){}"></div><div><button class="btn sm" onclick="admRefresh(this)">تحديث</button> <button class="btn sm" onclick="exportCsv()">تصدير CSV</button> <a class="btn sm" style="text-decoration:none;display:inline-block" href="${esc(adm.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a> <button class="btn sm" onclick="adm=null;renderAdmin()">خروج</button></div></div>
-  ${shown?(shown.length?shown.map(admReq).join(''):'<div class="panel"><div class="sub" style="margin:0">لا توجد طلبات.</div></div>'):`<div class="panel"><div class="f"><input type="search" placeholder="بحث بالاسم / الرقم الجامعي / المشروع / المنطقة…" value="${esc(admQ)}" oninput="admQ=this.value;clearTimeout(admSearch.t);admSearch.t=setTimeout(admSearch,250)" id="a-q"></div><div class="scroll"><table class="tbl"><thead><tr><th>الطالب</th><th>الرقم</th><th>المنطقة</th><th>المشروع</th><th>المشرف</th><th>الأجهزة</th><th>الفترة</th><th></th></tr></thead><tbody>${stf.map(s=>`<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(s.sid)}</td><td>${esc(zlabel(s.lab,s.loc))}</td><td style="white-space:normal;min-width:160px">${esc(s.project)}</td><td>${esc(s.supervisor)}</td><td>${s.sns.length}</td><td>${esc(s.from)} ← ${esc(s.to||'—')}</td><td><button class="btn sm" onclick="resetCode('${esc(s.sid)}',this)">رمز جديد</button></td></tr>`).join('')}</tbody></table></div></div>`}`;
+  ${isBk?bkPanel():shown?(shown.length?shown.map(admReq).join(''):'<div class="panel"><div class="sub" style="margin:0">لا توجد طلبات.</div></div>'):`<div class="panel"><div class="f"><input type="search" placeholder="بحث بالاسم / الرقم الجامعي / المشروع / المنطقة…" value="${esc(admQ)}" oninput="admQ=this.value;clearTimeout(admSearch.t);admSearch.t=setTimeout(admSearch,250)" id="a-q"></div><div class="scroll"><table class="tbl"><thead><tr><th>الطالب</th><th>الرقم</th><th>المنطقة</th><th>المشروع</th><th>المشرف</th><th>الأجهزة</th><th>الفترة</th><th></th></tr></thead><tbody>${stf.map(s=>`<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(s.sid)}</td><td>${esc(zlabel(s.lab,s.loc))}</td><td style="white-space:normal;min-width:160px">${esc(s.project)}</td><td>${esc(s.supervisor)}</td><td>${s.sns.length}</td><td>${esc(s.from)} ← ${esc(s.to||'—')}</td><td><button class="btn sm" onclick="resetCode('${esc(s.sid)}',this)">رمز جديد</button></td></tr>`).join('')}</tbody></table></div></div>`}`;
 }
+function bkPanel(){return `<div class="panel"><h2>استيراد الحجوزات من نظام الحجز</h2><div class="sub">في نظام الحجز اضغط «نسخ الحجوزات للطلاب» (تبويب كل الحجوزات)، ثم الصق النص هنا واضغط استيراد. الاستيراد يستبدل الحجوزات السابقة بالكامل.</div><div class="f"><textarea id="bk-txt" dir="ltr" placeholder="الصق هنا…" style="min-height:140px"></textarea></div><button class="btn pri" id="bk-go" onclick="bkImport(this)">استيراد</button></div>`;}
+function bkImport(btn){ busy(btn,async()=>{let arr;try{arr=JSON.parse($('#bk-txt').value.trim());}catch(e){throw new Error('النص الملصوق غير صحيح — انسخه من نظام الحجز مرة أخرى');}
+  if(arr&&arr.bookings)arr=arr.bookings;
+  const r=await api('adminImportBookings',{pin:adm.pin,bookings:arr});calData=null;toast('تم استيراد '+r.imported+' حجز'+(r.skipped?(' (تجاهل '+r.skipped+')'):''));$('#bk-txt').value='';})(); }
 function admSearch(){ renderAdmin(); const i=$('#a-q'); if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);} }
 async function admRefresh(btn){ busy(btn,async()=>{const pin=adm.pin;adm=await api('adminData',{pin});adm.pin=pin;renderAdmin();toast('تم التحديث');})(); }
 function overlap(r){
   const set=new Set(r.sns); let n=0;
-  adm.students.forEach(s=>{ if(s.sid!==r.sid && s.lab===r.lab && s.loc===r.loc && s.sns.some(x=>set.has(x))) n++; });
-  adm.requests.forEach(o=>{ if(o.id!==r.id && o.sid!==r.sid && o.status==='approved' && o.lab===r.lab && o.loc===r.loc && o.sns.some(x=>set.has(x))) n++; });
+  adm.students.forEach(s=>{ if(s.sid!==r.sid && s.sns.some(x=>set.has(x))) n++; });
+  adm.requests.forEach(o=>{ if(o.id!==r.id && o.sid!==r.sid && o.status==='approved' && o.sns.some(x=>set.has(x))) n++; });
   return n;
 }
 function admReq(r){
