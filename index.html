@@ -1,577 +1,258 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#072D26">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="منجز">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>منجز — SIAU</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1622">
+<meta name="color-scheme" content="dark">
+<title>سجل تدريب الطلاب — SIU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--panel:#f3f7f5;--ink:#0d1f1a;--mut:#5b6b66;--line:#dde6e2;--deep:#072D26;--teal:#0f7c6b;--yel:#E8B828;--red:#c0392b;--chip:#e8f1ee;--ease:cubic-bezier(.23,1,.32,1)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
-button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-header{background:var(--deep);color:#fff;padding:22px max(4vw,14px) 18px}
-header h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.1}
-header p{margin:6px 0 0;color:#cfe3dc;font-size:15px}
-.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.scope{display:inline-flex;background:#0d3d34;border:1px solid #2c5e53;border-radius:10px;padding:3px;gap:2px}.scope[hidden]{display:none}.scope button{background:none;border:0;color:#cfe3dc;border-radius:8px;padding:6px 14px;font-weight:700;font-size:15px;min-height:38px;transition:background-color .15s ease,color .15s ease}.scope button[aria-pressed="true"]{background:#fff;color:#072D26}
-.who select{background:#0d3d34;color:#fff;border:1px solid #2c5e53;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
-.sync{font-size:13px;color:#cfe3dc}
-#list .grp,#v-ag details.ag{content-visibility:auto;contain-intrinsic-size:auto 400px}
-.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.gg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
-.gg>span{font-size:13px;color:#cfe3dc;line-height:1.35}.gg b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
-.gg small{font-size:12px;color:#cfe3dc;font-variant-numeric:tabular-nums;line-height:1.4}
-.meter{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.14)}.meter i{display:block;height:100%;transition:width .5s var(--ease)}
-.gg.att b{color:#ffb4a8}.gg.att.zero b{color:#9fe3cf}
-@media(max-width:560px){.gauges{gap:6px}.gg{padding:8px}.gg>span{font-size:11.5px}.gg b{font-size:22px}.gg small{font-size:11px}}
-.phs{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
-.phc{border:1px solid var(--line);border-inline-start:5px solid var(--pc);background:var(--panel);border-radius:12px;padding:8px 12px;text-align:start;display:flex;flex-direction:column;gap:3px}
-.phc[aria-pressed="true"]{background:var(--pc2);border-color:var(--pc)}
-.phc b{font-size:16px;line-height:1.2}.phc small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
-.phc .now{font-size:11px;font-weight:800;background:var(--yel);color:#072D26;border-radius:99px;padding:0 8px;margin-inline-start:6px;vertical-align:1px}
-.phc .mini{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:2px}.phc .mini i{display:block;height:100%;background:var(--pc)}
-.ttl{font-size:13px;font-weight:800;color:var(--mut);margin:4px 0 6px}
-.day[data-pz="1"]{background:#eef7f4}.day[data-pz="2"]{background:#eef3fc}.day[data-pz="3"]{background:#fdf7e6}.day[data-pz="4"]{background:#fcefee}
-.phleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-top:8px}.phleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-inline-end:5px}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line)}
-.tab{border:0;background:var(--chip);border-radius:999px;padding:9px 18px;font-weight:700;min-height:44px}
-.tab[aria-selected=true]{background:var(--deep);color:#fff}
-main{padding:14px max(4vw,14px) 90px;max-width:1100px;margin:0 auto}
-.btn{border:0;background:var(--teal);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
-.btn.ghost{background:var(--chip);color:var(--ink)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.bar input,.bar select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);font-size:16px;min-height:44px}
-.bar input{flex:1 1 180px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
-.sc{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;text-align:start;min-width:120px}
-.sc[aria-pressed=true]{outline:2px solid var(--teal)}
-.sc b{display:block;font-size:14px}.sc small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
-.ag,.grp{background:var(--panel);border-radius:14px;padding:4px 12px 6px;margin-bottom:14px}
-.ag>summary,.grp>h2{display:flex;align-items:center;gap:8px;padding:10px 2px;cursor:pointer;list-style:none;min-height:44px;margin:0;font-size:17px}
-.ag>summary::-webkit-details-marker{display:none}.ag[open]>summary{border-bottom:1px solid var(--line)}
-.ag>summary small{color:var(--teal);font-weight:700}.ag .cnt,.grp .cnt{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
-.ag.tod{outline:2px solid var(--yel);outline-offset:-2px}.ag.late>summary b{color:var(--red)}
-.chev{width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 4px}.ag:not([open]) .chev{transform:rotate(135deg);margin-bottom:0}
-.it{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-top:1px solid var(--line)}
-.ag>summary+.it{border-top:0}
-.ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--mut);background:var(--bg);display:grid;place-items:center;color:#fff;font-weight:800;padding:0}
-.ck.doing{border-color:var(--yel);background:linear-gradient(90deg,var(--bg) 50%,var(--yel) 50%)}
-.ck.on{background:var(--teal);border-color:var(--teal)}
-.tx{flex:1}
-.tt{font-weight:700;font-size:16px;line-height:1.4;overflow-wrap:anywhere;cursor:pointer}
-.it.on .tt{text-decoration:line-through;color:var(--mut)}.it.on{opacity:.75}
-.mt{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:3px;font-size:13px;color:var(--mut)}
-.mt .nt{flex-basis:100%}
-.lab{font-weight:800}
-.ps{border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;padding:4px 6px}
-.it.ro .ck{opacity:.45;cursor:default}.it.ro .tt{cursor:default}.cp[data-ro] .mk{opacity:.4;cursor:default}
-.x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:18px;line-height:1;display:grid;place-items:center;padding:0;position:relative}
-.x::after{content:"";position:absolute;inset:-7px}
-.empty{color:var(--mut);padding:18px 4px}
-.msg{background:#fff6dc;border:1px solid #f0d78a;border-radius:12px;padding:14px;margin:10px 0}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90dvh}
-dialog::backdrop{background:rgba(7,45,38,.45)}
-form.f{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-form.f h3{grid-column:1/-1;margin:0 0 4px}
-form.f label{display:grid;gap:4px;font-size:14px;font-weight:700}
-form.f .full{grid-column:1/-1}
-form.f input,form.f select,form.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;background:var(--bg);font-weight:400}
-form.f .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
-@media(max-width:520px){form.f{grid-template-columns:1fr}}
-.toast{position:fixed;inset-inline:0;margin:auto;bottom:calc(18px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;background:#0d1f1a;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:50}
-.toast button{background:var(--yel);color:#072D26;border:0;border-radius:8px;padding:6px 12px;font-weight:800}
-@media(hover:hover) and (pointer:fine){.x:hover{background:#fde4e4;color:var(--red);border-color:#f3b4b4}}
-@media(prefers-reduced-motion:no-preference){.ck,.btn,.tab{transition:transform .16s var(--ease),background-color .15s}.ck:active,.btn:active,.tab:active{transform:scale(.95)}dialog[open]{animation:dIn .22s var(--ease)}.chev{transition:transform .2s var(--ease)}}
-.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}.seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font-weight:700;min-height:38px}.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
-.nav{display:inline-flex;align-items:center;gap:6px}.nav button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:38px;min-height:38px;font-weight:700}.nav b{min-width:9em;text-align:center}
-.g5{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px}
-.dw{font-weight:700;font-size:13px;color:var(--mut);text-align:center}
-.day{background:var(--panel);border-radius:10px;padding:6px;min-height:96px;cursor:pointer}.day.out{opacity:.45}.day.tod{outline:2px solid var(--yel);outline-offset:-2px}
-.day .dn{font-size:13px;font-weight:800;margin-bottom:4px;font-variant-numeric:tabular-nums}
-.cp{display:flex;gap:5px;align-items:flex-start;background:var(--bg);border-radius:7px;padding:4px 6px;margin-bottom:4px;font-size:12.5px;line-height:1.35;border-inline-start:3px solid var(--c,#888)}
-.cp .cpt{flex:1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cp.on .cpt{text-decoration:line-through;color:var(--mut)}
-.cp .mk{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mut);background:var(--bg);font-size:11px;color:#fff;display:grid;place-items:center;padding:0;position:relative}.cp .mk::after{content:"";position:absolute;inset:-6px}.cp.on .mk{background:var(--teal);border-color:var(--teal)}
-.more{font-size:12px;color:var(--teal);font-weight:700}
-.wkv .day{min-height:220px}.wkv .cp{font-size:13.5px}.wkv .cp .cpt{-webkit-line-clamp:3}
-.cl{font-size:11px;font-weight:800;color:var(--c)}
-@media(max-width:640px){.g5.mov .cp .cpt{display:none}.g5.mov .cp{padding:3px;justify-content:center}.g5.mov .day{min-height:70px;padding:4px}.wkv{--n:1!important}.wkv .dw{display:none}.wkv .day{min-height:0}}
-.cp{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dragghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform;box-shadow:0 10px 24px rgba(0,0,0,.18);opacity:.95;width:180px}
-.day.drop{outline:2px dashed var(--teal);outline-offset:-2px;background:#e3f3ee}
-.cp.lift{opacity:.35}
-body.dragging,body.dragging *{cursor:grabbing!important}
-.hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
-/* polish pass */
-button,select,.sc,.cp{-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.cnt,.dn,.sc small,.nav b{font-variant-numeric:tabular-nums}
-main,.day{overscroll-behavior:contain}
-@media(pointer:coarse){.ps,.who select,.bar input,.bar select{font-size:16px}.ps{padding:6px 8px}}
-.mt span,.lab{overflow-wrap:anywhere}
-.loading{color:var(--mut);padding:24px 4px}
-.tt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mt .nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sc{max-width:230px}.sc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(prefers-reduced-motion:no-preference){
- .x,.mk,.sc,.seg button,.nav button,.toast button{transition:transform .16s var(--ease),background-color .15s ease,color .15s ease}
- .x:active,.mk:active,.sc:active,.seg button:active,.nav button:active,.toast button:active{transform:scale(.96)}
- .toast{animation:tIn .26s var(--ease)}
- .dragghost.back{transition:transform .22s var(--ease),opacity .22s ease}
- .dragghost.drop{transition:opacity .15s ease;opacity:0}
-}
-@keyframes tIn{from{opacity:0;transform:translateY(12px)}}
-.iam{background:var(--yel);color:#072D26;border:0;border-radius:10px;padding:8px 14px;font-weight:800;min-height:44px}
-#today{background:var(--deep);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
-#today h2{margin:0;font-size:20px}#today .sub{color:#cfe3dc;font-size:14px;margin:2px 0 10px}
-.pbar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.pbar i{display:block;height:100%;background:var(--yel);border-radius:99px;transition:width .4s var(--ease)}
-.tstats{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:#cfe3dc}.tstats b{color:#fff;font-size:16px}.tstats .bad b{color:#ffb4a8}
-.tgo{margin-top:12px;background:#fff;color:#072D26}
-.acts2{display:inline-flex;gap:6px;flex-wrap:wrap}
-.ab{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;min-height:30px}
-.ab.on{color:var(--teal);border-color:var(--teal)}
-.who-done{color:var(--teal);font-weight:700}
-.blk{flex-basis:100%;background:#fdecea;color:#a1271b;border-radius:8px;padding:6px 8px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.blk button{border:0;background:#fff;color:#a1271b;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800}
-.it.bk{box-shadow:inset 3px 0 0 #c0392b}
-.thumbs{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.thumbs a{display:block;width:56px;height:56px;border-radius:8px;overflow:hidden;background:var(--chip)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.up{color:var(--teal);font-weight:700}
-#inst{background:#fff6dc;border:1px solid #f0d78a;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
-#inst[hidden]{display:none}
-.cmt{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:100%}.cmm{background:#f1f5f4;border-radius:10px;padding:6px 10px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}.cmm small{display:block;color:var(--mut);font-size:11.5px}
-.cmm.mgr{background:#e3f2ee;border-inline-start:3px solid #0f7c6b}.cmmore{color:var(--mut);font-size:12px}
-.lvb{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;min-height:38px}.lvb[hidden],#lvf label[hidden]{display:none!important}
-.away{background:#fff6e5;border:1px solid #f0d08a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.7}.away[hidden]{display:none}.away b{font-weight:800}.away .up{color:var(--mut);font-size:13px}
-.lvk{display:flex;gap:8px}.lvk label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;cursor:pointer}.lvk label:has(input:checked){background:#e8f4f0;border-color:#0f7c6b}
-.lvm{font-size:11px;color:#9a6700;background:#fff3d6;border-radius:6px;padding:1px 5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lvi{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.lvi span{flex:1}.lvi button{min-height:32px;padding:4px 10px}
-.pushb{background:#e8f4f0;border:1px solid #b6dccf;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.pushb[hidden]{display:none}.pushb .grow{flex:1 1 200px}.pushb button{min-height:36px;padding:6px 12px}#inst .grow{flex:1 1 200px}#inst button{min-height:36px;padding:6px 12px}
-.cp.bk{border-inline-start-color:#c0392b!important}.cp .bkd{color:#c0392b;font-weight:800;flex:none}
-@keyframes dIn{from{opacity:0;transform:scale(.96)}}
+:root{--bg:#0d1622;--panel:#132234;--panel2:#16283b;--elev:#1b3044;--border:#25405a;--soft:#1e3348;--text:#e7eef5;--dim:#9db2c6;--faint:#6d8199;--accent:#2fb8c6;--accent-soft:#1a4d55;--ok:#3ddc97;--ok-bg:#0f2e26;--warn:#f5b942;--warn-bg:#3a2c0e;--bad:#f36565;--bad-bg:#3a1616;--neutral:#7c93aa;--neutral-bg:#1c2f3f;--mono:'JetBrains Mono',Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,sans-serif;font-size:15px;line-height:1.6;padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+.app{max-width:860px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 0 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.mark{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-weight:800;font-family:var(--mono);flex:none}
+h1{margin:0;font-size:20px;font-weight:800}.top p{margin:0;color:var(--dim);font-size:13px}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--soft);border-radius:12px;padding:5px;margin-bottom:16px}
+.tab{flex:1;border:0;background:none;color:var(--dim);font:inherit;font-weight:700;padding:10px 8px;border-radius:9px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tab.on{background:var(--accent-soft);color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--soft);border-radius:14px;padding:18px;margin-bottom:14px}
+.panel h2{margin:0 0 4px;font-size:17px;font-weight:800}.sub{color:var(--dim);font-size:13px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px}.f{flex:1 1 220px;min-width:0;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:5px;font-weight:700}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,184,198,.18)}
+textarea{min-height:88px;resize:vertical}
+.btn{border:1px solid var(--border);background:var(--elev);color:var(--text);font:inherit;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#06222a}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:6px 11px;font-size:13px}.btn[disabled]{opacity:.5;pointer-events:none}
+@media(hover:hover) and (pointer:fine){.btn:hover{border-color:var(--accent)}.tab:hover{color:var(--text)}}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid}
+.b-pending{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}.b-approved{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.b-rejected,.b-revoked{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}.b-cancelled{background:var(--neutral-bg);color:var(--neutral);border-color:var(--neutral)}
+.dev-box{border:1px solid var(--border);border-radius:10px;max-height:380px;overflow:auto;background:var(--bg)}
+.dev-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.dev-tools input{flex:1 1 160px}
+.dev{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--soft);cursor:pointer}.dev:last-child{border:0}
+.dev input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}.dev .n{font-weight:600;font-size:14px}.dev .m{color:var(--faint);font-size:12px;font-family:var(--mono)}
+.grp-h{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border-bottom:1px solid var(--border);padding:7px 12px;font-weight:800;font-size:13.5px}
+.cnt{color:var(--accent);font-family:var(--mono);font-weight:700}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}.kv div{background:var(--panel2);border:1px solid var(--soft);border-radius:10px;padding:10px 12px}.kv small{display:block;color:var(--faint);font-size:12px}.kv b{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:var(--neutral-bg);border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--dim)}
+.item{background:var(--panel2);border:1px solid var(--soft);border-radius:12px;padding:14px;margin-top:10px}.item .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.note{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}.note.w{background:var(--warn-bg);border:1px solid var(--warn);color:var(--warn)}.note.i{background:var(--accent-soft);border:1px solid var(--accent);color:#bff1f6}.note.e{background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad)}
+.code{font-family:var(--mono);font-size:30px;letter-spacing:6px;font-weight:700;color:var(--accent);background:var(--bg);border:1px dashed var(--accent);border-radius:12px;padding:14px;text-align:center;user-select:all;margin:12px 0}
+.agree{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--soft);border-radius:10px;padding:12px;margin:6px 0 14px;cursor:pointer}.agree input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--accent)}
+.toast{position:fixed;inset-inline:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;background:var(--elev);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;font-weight:700;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s cubic-bezier(.23,1,.32,1);z-index:20}
+.toast.show{opacity:1;transform:none}.toast.err{border-color:var(--bad);color:#ffd2d2}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:start;white-space:nowrap}.tbl th{color:var(--faint);font-size:12px}.scroll{overflow-x:auto;border:1px solid var(--soft);border-radius:10px}
+.hide{display:none!important}.sp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mt{margin-top:12px}
+a.lnk{color:var(--faint);font-size:12.5px;text-decoration:none;border-bottom:1px dotted var(--faint)}
+@media(prefers-reduced-motion:reduce){.btn,.toast{transition:opacity .2s}}
 </style>
 </head>
 <body>
-<header>
-  <h1>منجز</h1>
-  <p>وحدة الكائنات المعدية الخاصة · اضغط الدائرة عند إنجاز المهمة</p>
-  <div class="gauges">
-    <div class="gg"><span>جاهزية الوحدة في التدقيق الداخلي</span><b>53%</b>
-      <div class="meter" aria-hidden="true"><i style="width:34.2%;background:#3fbfa8"></i><i style="width:36.8%;background:#E8B828"></i><i style="width:29%;background:#ff7b6b"></i></div>
-      <small>مطابق 13 · جزئي 14 · غير مطابق 11</small></div>
-    <div class="gg"><span>إنجاز المهام</span><b id="gpct">–</b>
-      <div class="meter" aria-hidden="true"><i id="gbar" style="width:0;background:#E8B828"></i></div>
-      <small id="gcnt">جارٍ التحميل…</small></div>
-    <div class="gg att" id="gatt"><span>تحتاج انتباه</span><b id="gan">–</b><small id="gad"></small></div>
-  </div>
-  <div class="who"><button type="button" class="iam" id="iam">اختر اسمك</button><span class="scope" id="scope" role="group" aria-label="عرض" hidden><button type="button" data-scope="me" aria-pressed="true">مهامي</button><button type="button" data-scope="all" aria-pressed="false">الكل</button></span><input type="hidden" id="me" value=""><button type="button" class="lvb" id="lvbtn" hidden>🏖️ إجازة / استئذان</button><span class="sync" id="sync" role="status">جارٍ التحميل…</span></div>
-</header>
-<nav class="tabs" role="tablist"><button class="tab" role="tab" data-v="ag" aria-selected="true">التقويم</button><button class="tab" role="tab" data-v="ls" aria-selected="false">المهام</button></nav>
-<main>
-  <div id="inst" hidden></div>
-  <div id="pushb" class="pushb" hidden></div>
-  <div id="note"></div>
-  <div id="away" class="away" hidden></div>
-  <section id="today" hidden></section>
-  <section id="v-cal">
-    <div class="cbar"><span class="seg" id="cm"><button type="button" data-cm="ag" aria-pressed="true">حسب اليوم</button><button type="button" data-cm="wk" aria-pressed="false">أسبوعي</button><button type="button" data-cm="mo" aria-pressed="false">شهري</button></span>
-      <span class="nav" id="cnav"><button type="button" data-nav="-1" aria-label="السابق">›</button><b id="ctitle"></b><button type="button" data-nav="1" aria-label="التالي">‹</button><button type="button" data-nav="0">اليوم</button></span></div>
-    <div id="v-ag"><p class="loading">جارٍ تحميل المهام…</p></div><div id="v-grid" hidden></div><div class="phleg" id="phleg" hidden></div><p class="hint" id="dghint" hidden>لنقل مهمة ليوم آخر: اسحبها وأفلتها على اليوم. على الجوال: اضغط مطولاً على المهمة ثم اسحبها.</p>
-  </section>
-  <section id="v-ls" hidden>
-    <div class="bar"><button class="btn" id="add" type="button">+ مهمة جديدة</button><input id="q" type="search" placeholder="بحث في المهام" aria-label="بحث"><select id="fsec" aria-label="القسم"><option value="">كل الأقسام</option></select></div>
-    <div class="ttl">مراحل العمل</div><div class="phs" id="phs"></div><div class="ttl">المعامل</div><div class="chips" id="chips"></div>
-    <div id="list"></div>
-  </section>
-</main>
-<dialog id="whod"><form class="f" id="whof" method="dialog"><h3>الدخول</h3><p class="full" style="margin:0;color:var(--mut)">اختر اسمك وأدخل رمزك السري (4 أرقام) الذي أعطاك إياه مدير الوحدة. تدخل مرة واحدة على جوالك.</p>
-  <label class="full">اسمك<select name="n" id="whosel" required></select></label>
-  <label class="full">الرمز السري<input name="p" id="whopin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
-  <p class="full" id="whoerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
-  <div class="acts"><button class="btn ghost" type="button" id="whocancel">لاحقاً</button><button class="btn" type="submit">دخول</button></div></form></dialog>
-<dialog id="pind"><form class="f" id="pinf" method="dialog"><h3>حسابي</h3><p class="full" style="margin:0;color:var(--mut)" id="pinwho"></p>
-  <label class="full">الرمز الحالي<input name="o" id="pino" autocomplete="current-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
-  <label>الرمز الجديد<input name="n" id="pinn" autocomplete="new-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
-  <label>تأكيد الرمز الجديد<input name="c" id="pinc" autocomplete="new-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px"></label>
-  <p class="full" style="margin:0;color:var(--mut);font-size:13px">4 أرقام، لا تكون متكررة أو متسلسلة مثل 1111 أو 1234، ولا تخبر بها أحداً.</p>
-  <div class="full" id="pushst" style="background:var(--chip,#eef3f1);border-radius:10px;padding:10px 12px;font-size:14px"></div>
-  <p class="full" id="pinerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
-  <div class="acts"><button class="btn ghost" type="button" id="pinout">تسجيل الخروج</button><button class="btn ghost" type="button" id="pincancel">إلغاء</button><button class="btn" type="submit">تغيير الرمز</button></div></form></dialog>
-<dialog id="lvd"><form class="f" id="lvf" method="dialog"><h3>إجازة أو استئذان</h3>
-  <p class="full" style="margin:0;color:var(--mut)">يُسجَّل فوراً ويصل لمدير الوحدة فقط، ولا يراه بقية الموظفين. مهامك المستحقة أيام الإجازة تُؤجَّل تلقائياً لأول يوم دوام بعدها.</p>
-  <div class="full lvk" role="radiogroup"><label><input type="radio" name="kind" value="إجازة" checked> إجازة</label><label><input type="radio" name="kind" value="استئذان"> استئذان</label></div>
-  <label class="lvday"><span class="lvfrom">من تاريخ</span><input type="date" name="from" required></label>
-  <label class="lvto">إلى تاريخ<input type="date" name="to"></label>
-  <label class="lvt" hidden>من الساعة<input type="time" name="tf" value="08:00"></label>
-  <label class="lvt" hidden>إلى الساعة<input type="time" name="tt" value="10:00"></label>
-  <label class="full">ملاحظة (اختياري)<input name="note" maxlength="200" placeholder="مثلاً: موعد طبي، سفر…"></label>
-  <p class="full" id="lverr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
-  <div class="full" id="lvmine"></div>
-  <div class="acts"><button class="btn ghost" type="button" id="lvcancel">إغلاق</button><button class="btn" type="submit">تسجيل وإبلاغ المدير</button></div></form></dialog>
-<dialog id="cmd"><form class="f" id="cmf" method="dialog"><h3>تعليق لمدير الوحدة</h3><p class="full" id="cmtt" style="margin:0;color:var(--mut)"></p>
-  <label class="full">تعليقك أو سؤالك<textarea name="t" rows="3" maxlength="1000" required placeholder="مثلاً: هل نستخدم الدولاب الأصفر مؤقتاً؟"></textarea></label>
-  <div class="acts"><button class="btn ghost" type="button" id="cmcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
-<dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
-  <label class="full">ما الذي يمنع إنجاز المهمة؟<textarea name="b" rows="3" maxlength="300" required placeholder="مثال: بانتظار رد الصيانة"></textarea></label>
-  <div class="acts"><button class="btn ghost" type="button" id="bkcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
-<input type="file" id="phin" accept="image/*" capture="environment" hidden>
-<dialog id="dlg"><form class="f" id="tf" method="dialog">
-  <h3 id="dt">مهمة جديدة</h3>
-  <label class="full">العنوان<input name="t" required maxlength="200"></label>
-  <label>المعمل<select name="lab" id="flab"></select></label>
-  <label>القسم<select name="sec" id="fsec2"></select></label>
-  <label>التاريخ<input type="date" name="due"></label>
-  <label>الحالة<select name="st"><option value="todo">لم تبدأ</option><option value="doing">قيد التنفيذ</option><option value="done">منجزة</option></select></label>
-  <label>الأولوية<select name="pri"><option value="h">عالية</option><option value="m">متوسطة</option><option value="l">منخفضة</option></select></label>
-  <label>أيزنهاور<select name="eis"><option value="">—</option><option value="ui">مهم وعاجل</option><option value="in">مهم وغير عاجل</option><option value="un">عاجل وغير مهم</option><option value="nn">غير مهم وغير عاجل</option></select></label>
-  <label>20/80<select name="par"><option value="">—</option><option value="20">20% (أثر كبير)</option><option value="80">80%</option></select></label>
-  <label>المنفذ<input name="own" readonly aria-readonly="true" title="تُضاف المهمة باسمك"></label>
-  <label class="full">ملاحظة<textarea name="note" rows="2" maxlength="500"></textarea></label>
-  <div class="acts"><button class="btn ghost" type="button" id="cancel">إلغاء</button><button class="btn" type="submit">حفظ</button></div>
-</form></dialog>
-<script>window.SIAU_API="https://script.google.com/macros/s/AKfycbywtFXJgejZop3e-EnnqK_ewWx36j-maVqNd1HZPgyvHVJNMIwSSw6fjJl8mo1GHbW6iA/exec";</script>
+<div class="app">
+  <div class="top"><div class="mark">SIU</div><div><h1>سجل تدريب الطلاب</h1><p>وحدة الأمراض المعدية الخاصة والمناعة · King Abdulaziz University</p></div></div>
+  <div id="cfgwarn" class="note e hide">لم يتم ربط الصفحة بالخادم بعد. ضع رابط Google Script في المتغير <b>API_URL</b> داخل الملف.</div>
+  <div id="view"></div>
+  <div style="text-align:center;margin-top:24px"><a class="lnk" href="#admin" id="adminlink">دخول المسؤول</a></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
 <script>
-{
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DOW=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-const PH={1:"المرحلة 1 · التأسيس",2:"المرحلة 2 · الأنظمة",3:"المرحلة 3 · الإطلاق",4:"المرحلة 4 · النمو"};
-const PHW=[["1","2026-12-01","2027-02-28"],["2","2027-03-01","2027-05-31"],["3","2027-06-01","2027-08-31"],["4","2027-09-01","2027-11-30"]];
-const PHC={1:["#0f7c6b","#d6eee7"],2:["#2a6fd6","#d9e6fa"],3:["#b5651d","#f8ebc4"],4:["#c0392b","#f6d9d6"]};
-const phOf=ds=>(PHW.find(([,a,b])=>ds>=a&&ds<=b)||[""])[0];const phT=t=>String(t.ph||phOf(t.due||"")||1);
-const EIS={ui:"مهم وعاجل",in:"مهم وغير عاجل",un:"عاجل وغير مهم",nn:"غير مهم وغير عاجل"};
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let uid=ls("siau-uid");if(!uid){uid="u"+Math.random().toString(36).slice(2,10);ls("siau-uid",uid)}
-let cmode=ls("siau-cm")||"ag",cref=new Date(),snap=null,pending=[],local=[],view="ag",labF="",phF="",closed=new Set(JSON.parse(ls("siau-agc")||"[]")),editId=null,busy=false;
-const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const today=()=>fd(new Date());
-const who=()=>ls("siau-pin")?(ls("siau-who")||""):"";
-const logout=()=>{try{localStorage.removeItem("siau-pin")}catch(e){}};
-const rej=e=>/^(AUTH|DENY):/.test(String(e&&e.message||e));
-const rmsg=e=>String(e&&e.message||e).replace(/^.*?(AUTH|DENY):\s*/,"");
-const tm=iso=>{try{return new Date(iso).toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"})}catch(e){return""}};
-const dm=iso=>{try{const d=new Date(iso);return fd(d)===today()?"اليوم "+tm(iso):`${d.getDate()} ${MON[d.getMonth()]}`}catch(e){return""}};
-const owns=t=>String(t.own||"").split(/[،,]+/).map(s=>s.trim()).filter(Boolean);
-const labs=()=>snap?snap.labs||[]:[];
-const labC=n=>(labs().find(l=>l.n===n)||{}).c||"#888";
-const SN=()=>Object.fromEntries((snap&&snap.secs)||[]);
-function tasks(){
-  if(!snap)return[];const m=new Map(snap.tasks.map(t=>[t.id,{...t}]));
-  for(const a of [...pending,...local]){
-    if(a.type==="del")m.delete(a.id);
-    else if(a.type==="set")m.set(a.id,{id:a.id,...a.data});
-    else if(a.type==="patch"&&m.has(a.id))Object.assign(m.get(a.id),a.data)}
-  return [...m.values()]}
-function mine(L){const p=$("#me").value;return p?L.filter(t=>owns(t).includes(p)||t.fol===p):L}
+/* ===== الإعداد ===== */
+const API_URL = (window.SIU_CONFIG && window.SIU_CONFIG.API_URL) || '';   // يُقرأ من ملف config.js
+const PROGRAMS = ['بكالوريوس','امتياز','ماجستير','دكتوراه','تدريب صيفي / تعاوني','باحث / أخرى'];
+// [sn, name, lab, location, category]
+const DEVICES = [[1,"FREEZER LABTECH LLF-404SR","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[2,"FREEZER SAMSUNG RR35H6110WWA","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[3,"FRIDGE & FREEZER Liebherr Premium","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[4,"bio-plex magpix / Multiplex reader","SIAU","Room 2/112 Main Area","أجهزة عامة"],[5,"Liebherr Premium FRIDGE & FREEZER","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[6,"Freezer SAMSUNG RZ28H6150WWA","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[7,"Freezer  SAMSUNG RZ28H6150WWA","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[8,"Freezer Panasonic MDF-U54V-PR","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[9,"Fridge EVERmed BLCRF290","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[10,"Freezer SAMSUNG RZ28H6150WWA","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[11,"Freez Drying/ CHRIST DELTA1-24LSC","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[12,"Refrigerated Centerfuge/ HITACHI CR22GIII","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[13,"AutoMic- i600 / antibacterial resistance","SIAU","Room 2/112 Main Area","أجهزة عامة"],[14,"Autof ms1000 / bacterial idintification","SIAU","Room 2/112 Main Area","أجهزة عامة"],[15,"safety cabinet","SIAU","Room 2/112 Main Area","خزائن أمان حيوي"],[16,"Safety Cabinet/ LABTECH HEPA","SIAU","Room 2/112 Main Area","خزائن أمان حيوي"],[17,"Incubator/ LABTECH LIB-150M","SIAU","Room 2/112 Main Area","حاضنات"],[18,"Freezer SAMSUNG RZ28H6150WWA","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[19,"Safety Cabinet/ LABTECH CO.LTD","SIAU","Room 2/112 Main Area","خزائن أمان حيوي"],[20,"Vortex Mixer","SIAU","Room 2/112 Main Area","خلاطات"],[21,"PowerPac Basic gyl electrophorasis","SIAU","Room 2/112 Main Area","أجهزة عامة"],[22,"Experion gyl electrophorasis attachment","SIAU","Room 2/112 Main Area","أجهزة عامة"],[23,"Thermolyne hot tempreture surface","SIAU","Room 2/112 Main Area","أجهزة عامة"],[24,"Centerifuge","SIAU","Room 2/112 Main Area","أجهزة عامة"],[25,"PH/M/Temp. meter /Denver instrument","SIAU","Room 2/112 Main Area","أجهزة عامة"],[26,"water Bath","SIAU","Room 2/112 Main Area","حمامات مائية"],[27,"Waterbath LABTECH lwb-111d","SIAU","Room 2/112 Main Area","حمامات مائية"],[28,"blood tube rotator","SIAU","Room 2/112 Main Area","أجهزة عامة"],[29,"Puls gyl Biorad/chef-DR||| System","SIAU","Room 2/112 Main Area","أجهزة عامة"],[30,"Refrigerator LIBHERR","SIAU","Room 2/112 Main Area","تبريد وتجميد"],[31,"Shaking Incubator","SIAU","Room 2/112 Main Area","حاضنات"],[32,"Refregated water bath","SIAU","Room 2/112 Main Area","حمامات مائية"],[33,"NIPPON GENETICS gyl documentation system","SIAU","Room 2/112 Main Area","أجهزة عامة"],[34,"G-BOX Gyl Documentation system","SIAU","Room 2/112 Main Area","أجهزة عامة"],[35,"Syngene gel documentation system","SIAU","Room 2/112 Main Area","أجهزة عامة"],[36,"Microwave","SIAU","Room 2/112 Main Area","أجهزة عامة"],[37,"BioRad Power Pac Basic/ gyl electrophorasis","SIAU","Room 2/112 Main Area","أجهزة عامة"],[38,"PowerPac Basic/ gyl electrophorasis","SIAU","Room 2/112 Main Area","أجهزة عامة"],[39,"PowerPac Basic/ gyl electrophorasis","SIAU","Room 2/112 Main Area","أجهزة عامة"],[40,"PowerPac Basic/ gyl electrophorasis","SIAU","Room 2/112 Main Area","أجهزة عامة"],[41,"Plate wash station/ BIORAD BIO-PLEXPRO","SIAU","Room 2/112 Main Area","أجهزة عامة"],[42,"ELx800 automated microplate reader","SIAU","Room 2/112 PCR Research","أجهزة عامة"],[43,"BioSpec-nano drop","SIAU","Room 2/112 PCR Research","أجهزة عامة"],[44,"ADAM Balance","SIAU","Room 2/112 PCR Research","موازين"],[45,"Genesys 10s spectrophotometer","SIAU","Room 2/112 PCR Research","قياس طيفي"],[46,"ELx50 biolisa washer","SIAU","Room 2/112 PCR Research","غسالات مخبرية"],[47,"Freezer Sanyo mpr-414f","SIAU","Room 2/112 ELISA","تبريد وتجميد"],[48,"Anaerobic champer","SIAU","Room 2/112 ELISA","أجهزة عامة"],[49,"Biological safety cabinet","SIAU","Room 2/112 ELISA","خزائن أمان حيوي"],[50,"Davinci Quatro Ag-Ab-Hormone detection","SIAU","Room 2/112 ELISA","أجهزة عامة"],[51,"Incubator","SIAU","Room 2/112 ELISA","حاضنات"],[52,"Water Bath","SIAU","Room 2/112 ELISA","حمامات مائية"],[53,"Mini Vidas/ Quantitative,qualitative tumer markers Ag Ab antibodies","SIAU","Room 2/112 ELISA","أجهزة عامة"],[54,"Freezer SAMSUNG RZ28H6150WWA","SIAU","Room 2/112 Mycology","تبريد وتجميد"],[55,"Fridge Samsung RR35H6110WW","SIAU","Room 2/112 Mycology","تبريد وتجميد"],[56,"Shaking Incubator","SIAU","Room 2/112 Mycology","حاضنات"],[57,"Shaking Incubator","SIAU","Room 2/112 Mycology","حاضنات"],[58,"ثلاجة Samsung RR35H6110WW","SIAU","Room 2/112 Mycology","أجهزة عامة"],[59,"NU-NR797 Negative Pressure/ Safety Cabinet","SIAU","Room 2/112 Mycology","خزائن أمان حيوي"],[60,"Micro Spin","SIAU","Room 2/112 Mycology","أجهزة عامة"],[61,"Vortex mixer","SIAU","Room 2/112 Mycology","خلاطات"],[62,"Balance ADAM PW 254","SIAU","Room 2/112 Mycology","موازين"],[63,"Micro table-top Centerfuge","SIAU","Room 2/112 Mycology","أجهزة عامة"],[64,"Incubator","SIAU","Room 2/112 Mycology","حاضنات"],[65,"Vortex mixer","SIAU","Room 2/112 Mycology","خلاطات"],[66,"Nikon Microscope Attachment","SIAU","Room 2/112 Mycology","مجاهر"],[67,"Nikon Microscope Attachment","SIAU","Room 2/112 Mycology","مجاهر"],[68,"Fridge Samsung RR35H6110WW","SIAU","Room 2/112 Parasitology","تبريد وتجميد"],[69,"Samsung Fridge","SIAU","Room 2/112 Parasitology","تبريد وتجميد"],[70,"Freezer xper","SIAU","Room 2/112 Parasitology","تبريد وتجميد"],[71,"Labnet Fume hood","SIAU","Room 2/112 Parasitology","خزائن أمان حيوي"],[72,"Heater slide warmer","SIAU","Room 2/112 Parasitology","أجهزة عامة"],[73,"Refrigerator hair freezer","SIAU","Room 2/112 Parasitology","تبريد وتجميد"],[74,"Safety cabinet","SIAU","Room 2/112 Parasitology","خزائن أمان حيوي"],[75,"Microscope Olympus CH20BIMF200","SIAU","Room 2/112 Parasitology","مجاهر"],[76,"Microscope Attachment","SIAU","Room 2/112 Parasitology","مجاهر"],[77,"Microscope/ NIKON ECLIPSE 90i","SIAU","Room 2/112 Parasitology","مجاهر"],[78,"Hot plate stirrer","SIAU","Room 2/112 Parasitology","أجهزة عامة"],[79,"Water Bath","SIAU","Room 2/112 Parasitology","حمامات مائية"],[80,"Centerifuge 5702R","SIAU","Room 2/112 Parasitology","أجهزة عامة"],[81,"Microspin12","SIAU","Room 2/112 Parasitology","أجهزة عامة"],[82,"Vortex","SIAU","Room 2/112 Parasitology","خلاطات"],[83,"PowerPac Basic gyl electrophorasis","SIAU","Room 2/112 Parasitology","أجهزة عامة"],[84,"Mini Spin Centerfuge","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[85,"Colony Counter","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[86,"Mini Spin Centerfuge DRAWELL","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[87,"VITEK 2 compact Microbial idintification","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[88,"UPS","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[89,"UPS","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[90,"Eppendorf MINI SPIN","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[91,"Incubator","SIAU","Room 2/112 Microbiology","حاضنات"],[92,"Vortex","SIAU","Room 2/112 Microbiology","خلاطات"],[93,"Biohazard Safety Cabinet II-A2","SIAU","Room 2/112 Microbiology","خزائن أمان حيوي"],[94,"Vitek MS Microbial Idintification","SIAU","Room 2/112 Microbiology","أجهزة عامة"],[95,"Safety Cabinet /LOGIC LABCONCO","SIAU","Room 2/112 Microbiology","خزائن أمان حيوي"],[96,"Microscope OLYMPUS bx61","SIAU","Room 2/112 Level 2","مجاهر"],[97,"Centerfuge EPPENDORF 5702","SIAU","Room 2/112 Level 2","أجهزة عامة"],[98,"Microscope/ NIKON eclipse ti-e","SIAU","Room 2/112 Level 2","مجاهر"],[99,"microscope Attachment Ergonomic controller Nikon TI-ERGC","SIAU","Room 2/112 Level 2","مجاهر"],[100,"microscope Attachment NIKON TI-RCP","SIAU","Room 2/112 Level 2","مجاهر"],[101,"Nikon Microscope Attachment","SIAU","Room 2/112 Level 2","مجاهر"],[102,"microscope Attachment NIKON TI-S-CON","SIAU","Room 2/112 Level 2","مجاهر"],[103,"microscope attachment NIKON TI-PS100W","SIAU","Room 2/112 Level 2","مجاهر"],[104,"balance/ Adam AAA","SIAU","Room 2/112 Level 2","موازين"],[105,"microscope Olympus CH20BIMF200","SIAU","Room 2/112 Level 2","مجاهر"],[106,"Galaxy14s New Brunswick Co2 incubator","SIAU","Room 2/112 Level 2","حاضنات"],[107,"جهاز حمام مائي LABTECH lwb-111d","SIAU","Room 2/112 Level 2","أجهزة عامة"],[108,"Thermo mixer","SIAU","Room 2/112 Level 2","خلاطات"],[109,"centerfuge/ thermo Shandon/7400211","SIAU","Room 2/112 Level 2","أجهزة عامة"],[110,"shaker","SIAU","Room 2/112 Level 2","خلاطات"],[111,"Slide Warmer surface premiere XH-2002","SIAU","Room 2/112 Level 2","أجهزة عامة"],[112,"Co2 Incubator  NUAIRE NU-5500E","SIAU","Room 2/112 Level 2","حاضنات"],[113,"Co2 Incubator NUAIRE NU-5500E","SIAU","Room 2/112 Level 2","حاضنات"],[114,"Safety Cabinet/ LABTECH LCB-1803B-A2","SIAU","Room 2/112 Level 2","خزائن أمان حيوي"],[115,"Safety Cabinet/ nuaire/nu-437-400t","SIAU","Room 2/112 Level 2","خزائن أمان حيوي"],[116,"incubator LABTECH LIB-150M","SIAU","Room 2/112 Level 2","حاضنات"],[117,"incubator LABTECH LIB-150M","SIAU","Room 2/112 Level 2","حاضنات"],[118,"CO2 Incubator","SIAU","Room 2/112 Level 2","حاضنات"],[119,"MagNa Pure Compact /extraction","SIAU","2/109 Extraction","استخلاص"],[120,"Extraction /tanbead","SIAU","2/109 Extraction","استخلاص"],[121,"smart upc ups battery","SIAU","2/109 Extraction","أجهزة عامة"],[122,"Extraction /Bioneer","SIAU","2/109 Extraction","استخلاص"],[123,"evermed Freezer","SIAU","Tissue Culture","تبريد وتجميد"],[124,"GeneXpert PCR","SIAU","2/109 PCR","أجهزة PCR"],[125,"Panasonic ￼ freezer","SIAU","Corridor","تبريد وتجميد"],[126,"kogene biotech PCR","SIAU","2/109 PCR","أجهزة PCR"],[127,"VORTIX MAXI MIX 1","SIAU","2/109 Extraction","أجهزة عامة"],[128,"Mini Spin","SIAU","2/109 Extraction","أجهزة عامة"],[129,"Biological Safety Cabinet","SIAU","2/109 Extraction","خزائن أمان حيوي"],[130,"EZ2 Connect Extraction","SIAU","2/109 Extraction","استخلاص"],[131,"Bioneer exiprep96 lite extraction","SIAU","2/109 Extraction","استخلاص"],[132,"MixMate (PCR 96) SHAKER","SIAU","2/109 Sequencing","أجهزة PCR"],[133,"Thermomixer","SIAU","2/109 Sequencing","خلاطات"],[134,"Clean View UV Cabinet (Cleaver)","SIAU","2/109 Sequencing","خزائن أمان حيوي"],[135,"Vortex","SIAU","2/109 Sequencing","خلاطات"],[136,"Centerfiuge 1.5 (mini spin)","SIAU","2/109 Sequencing","أجهزة عامة"],[137,"3500 Genetic Analyzer sequencing","SIAU","2/109 Sequencing","تحليل وراثي / تسلسل"],[138,"Agilent 2100 Bioanalyzer","SIAU","2/109 Main Area","أجهزة عامة"],[139,"Veriti Thermal Cycler","SIAU","2/109 Main Area","أجهزة PCR"],[140,"Covaris","SIAU","2/109 Main Area","تجزئة/سونكيشن"],[141,"Lab901 Tapestation pcr","SIAU","2/109 Main Area","أجهزة PCR"],[142,"Centrifuge 5810","SIAU","2/109 Main Area","طرد مركزي"],[143,"Vacufuge Plus centerfuge","SIAU","2/109 Main Area","أجهزة عامة"],[144,"Centerfuge 5430R","SIAU","2/109 Main Area","أجهزة عامة"],[145,"TissueLyserII","SIAU","2/109 Main Area","أجهزة عامة"],[146,"Covaris attachment vwr","SIAU","2/109 Main Area","تجزئة/سونكيشن"],[147,"Vortex mixer","SIAU","2/109 Main Area","خلاطات"],[148,"Denovix nano drop","SIAU","2/109 Main Area","أجهزة عامة"],[149,"The INFINITI Analyzer","SIAU","2/109 Main Area","أجهزة عامة"],[150,"Water Bath","SIAU","2/109 Main Area","حمامات مائية"],[151,"Biotage","SIAU","2/109 Main Area","أجهزة عامة"],[152,"Freezer ￼","SIAU","2/109 Main Area","تبريد وتجميد"],[153,"Freezer ￼","SIAU","2/109 Main Area","تبريد وتجميد"],[154,"Centrifuge","SIAU","2/109 Main Area","طرد مركزي"],[155,"aura PCR Cabint","SIAU","2/109 Main Area","أجهزة PCR"],[156,"Lab Companion pcr Cabinet","SIAU","2/109 Main Area","أجهزة PCR"],[157,"mettler toledo balance","SIAU","2/109 Main Area","موازين"],[158,"PureLabELga Classics","SIAU","Sterilization / Media Prep","أجهزة عامة"],[159,"LC centrifuge 2.0","SIAU","2/109 Main Area","طرد مركزي"],[160,"Vortex mixer ￼","SIAU","2/112 Flow Cytometry","خلاطات"],[161,"BD FACSCantoll","SIAU","2/112 Flow Cytometry","أجهزة عامة"],[162,"Auto MACS Pro Separator","SIAU","2/112 Flow Cytometry","أجهزة عامة"],[163,"VorTech vortex","SIAU","2/109 Main Area","خلاطات"],[164,"Safety cabinet ￼","SIAU","2/109 Main Area","خزائن أمان حيوي"],[165,"Refrigerator Premium","SIAU","2/109 Main Area","تبريد وتجميد"],[166,"Eppendrof AG mini spin","SIAU","2/109 Main Area","أجهزة عامة"],[167,"freezer Samsung","SIAU","2/109 Main Area","تبريد وتجميد"],[168,"Refrigerator ￼","SIAU","2/109 Sequencing","تبريد وتجميد"],[169,"Refrigerator Samsung ￼","SIAU","2/109 Sequencing","تبريد وتجميد"],[170,"Refrigerator Samsung ￼","SIAU","2/109 Sequencing","تبريد وتجميد"],[171,"Refrigerator rollc","SIAU","2/109 Extraction","تبريد وتجميد"],[172,"The Applied Biosystem fast 7500RealTimePCR","SIAU","2/109 PCR","أجهزة عامة"],[173,"LightCycler® 480 II Real-Time PCR","SIAU","2/109 PCR","أجهزة PCR"],[174,"LightCycler® 2.0 Instrument PCR","SIAU","2/109 PCR","أجهزة PCR"],[175,"SANYO","SIAU","Corridor","أجهزة عامة"],[176,"SANYO","SIAU","Corridor","أجهزة عامة"],[177,"Panasonic ￼","SIAU","Corridor","أجهزة عامة"],[178,"SANYO","SIAU","Corridor","أجهزة عامة"],[179,"Quantstudio 12k Flex Real-Time PCR","SIAU","2/109 PCR","أجهزة PCR"],[180,"ultra freezer HPl line ￼","SIAU","Cold Room","تبريد وتجميد"],[181,"refrigerator Samsung ￼","SIAU","Cold Room","تبريد وتجميد"],[182,"refrigerator Samsung ￼","SIAU","Cold Room","تبريد وتجميد"],[183,"refrigerator Samsung ￼","SIAU","Cold Room","تبريد وتجميد"],[184,"Quantstudio 12k Flex Accufill System PCR","SIAU","2/109 PCR","أجهزة PCR"],[185,"mole96 extraction","SIAU","2/109 Extraction","استخلاص"],[186,"Safety cabinet uv sterlizing pcr workstation","SIAU","MasterMix Room","أجهزة PCR"],[187,"refrigerator haier","SIAU","MasterMix Room","تبريد وتجميد"],[188,"Vortex Mixer","SIAU","MasterMix Room","خلاطات"],[189,"Micro Centerifuge","SIAU","MasterMix Room","أجهزة عامة"],[190,"Safety cabinet uv sterlizing workstation","SIAU","MasterMix Room","خزائن أمان حيوي"],[191,"Biohazard Safety Cabinet ||-A2","SIAU","2/112 Flow Cytometry","خزائن أمان حيوي"],[192,"Centerifuge 5702R","SIAU","2/112 Flow Cytometry","أجهزة عامة"],[193,"Digital water bath","SIAU","2/112 Flow Cytometry","حمامات مائية"],[194,"BioTek ELx50","SIAU","2/112 PCR","أجهزة عامة"],[195,"BioTek elisa reader","SIAU","2/112 PCR","إليزا"],[196,"The Applied Biosystem 7500 FAST","SIAU","2/112 PCR","أجهزة عامة"],[197,"The Mastercycler® pro S","SIAU","2/112 PCR","أجهزة عامة"],[198,"The Mastercycler® pro S","SIAU","2/112 PCR","أجهزة عامة"],[199,"The Mastercycler® pro S","SIAU","2/112 PCR","أجهزة عامة"],[200,"Refrigerator Panasonic","SIAU","2/109 PCR","تبريد وتجميد"],[201,"Refrigerator Liebherr","SIAU","2/112 Flow Cytometry","تبريد وتجميد"],[202,"The Mastercycler® pro S","SIAU","2/112 PCR","أجهزة عامة"],[203,"iridca tc thermalcycler","SIAU","2/112 PCR","أجهزة PCR"],[204,"iridca tc thermalcycler","SIAU","2/112 PCR","أجهزة PCR"],[205,"rotor-gene. Q","SIAU","2/112 PCR","أجهزة PCR"],[206,"Countess","SIAU","2/112 Flow Cytometry","أجهزة عامة"],[207,"Safety Cabinet Class II","SIAU","Tissue Culture","خزائن أمان حيوي"],[208,"olympus microscope","SIAU","Tissue Culture","مجاهر"],[209,"Co2 Incubator","SIAU","Tissue Culture","حاضنات"],[210,"Co2 Incubator","SIAU","Tissue Culture","حاضنات"],[211,"Digital water bath","SIAU","Tissue Culture","حمامات مائية"],[212,"Centrifuge 5702","SIAU","Tissue Culture","طرد مركزي"],[213,"Anaerobic champer","SIAU","Tissue Culture","أجهزة عامة"],[214,"Alinity m system","SIAU","2/109 PCR","أجهزة عامة"],[215,"Procleix panther system","SIAU","2/112 PCR","أجهزة عامة"],[216,"Aquadem","SIAU","Sterilization / Media Prep","أجهزة عامة"],[217,"incubator","SIAU","Sterilization / Media Prep","حاضنات"],[218,"ph meter","SIAU","2/112 PCR","أجهزة قياس"],[219,"soundproof boox","SIAU","Sterilization / Media Prep","أجهزة عامة"],[220,"Digital ultra cleaner waterbath","SIAU","Sterilization / Media Prep","حمامات مائية"],[221,"sterrad nx autoclave","SIAU","Sterilization / Media Prep","تعقيم"],[222,"Astell Autoclave","SIAU","Sterilization / Media Prep","تعقيم"],[223,"Icemaker","SIAU","Sterilization / Media Prep","أجهزة عامة"],[224,"DRYER","SIAU","2/109 Extraction","أجهزة عامة"],[225,"Sanyo freezer","SIAU","Level 3","تبريد وتجميد"],[226,"Sanyo freezer","SIAU","Level 3","تبريد وتجميد"],[227,"sterilgard hood safety cabinet","SIAU","Level 3","خزائن أمان حيوي"],[228,"Clifton water bath","SIAU","Level 3","حمامات مائية"],[229,"Gallenkamp incubator","SIAU","Level 3","حاضنات"],[230,"uvivatec sartorius stedim","SIAU","Level 3","أجهزة عامة"],[231,"intercept illuminator","SIAU","Level 3","أجهزة عامة"],[232,"magnetic stirrer","SIAU","Level 3","أجهزة عامة"],[233,"olympus microscope","SIAU","Level 3","مجاهر"],[234,"olympus microscope attachment","SIAU","Level 3","مجاهر"],[235,"olympus microscope attachment","SIAU","Level 3","مجاهر"],[236,"olympus microscope attachment","SIAU","Level 3","مجاهر"],[237,"Water Bath","SIAU","Level 3","حمامات مائية"],[238,"sterilgard hood safety cabinet","SIAU","Level 3","خزائن أمان حيوي"],[239,"olympus microscope","SIAU","Level 3","مجاهر"],[240,"microwave","SIAU","Level 3","أجهزة عامة"],[241,"Zirbus VaCo2","SIAU","Level 3","أجهزة عامة"],[242,"Eppendrof centerfuge 5702","SIAU","Level 3","أجهزة عامة"],[243,"systec double door incubator","SIAU","Level 3","حاضنات"],[244,"Autoclave / Sterilizer","SIAU","Level 3","تعقيم"]];
 
-const API=window.SIAU_API||"";
-async function callApi(fn,arg){if(fn==="uploadPhoto"){const r=await fetch(API,{method:"POST",body:JSON.stringify(arg)});const j=await r.json();if(j&&j.ok===false)throw new Error(j.msg||"error");return j}
-  if(fn==="getData"){const r=await fetch(API+"?api=data&t="+Date.now());return r.json()}
-  const r=await fetch(API,{method:"POST",body:JSON.stringify(arg)});const j=await r.json();if(j&&j.ok===false)throw new Error(j.msg||"error");return j}
-function call(fn,arg){if(API)return callApi(fn,arg);return new Promise((res,rej)=>{if(window.google&&google.script&&google.script.run){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg)}else if(window.MOCK){MOCK[fn](arg).then(res,rej)}else rej(new Error("offline"))})}
-let lastSig="",leaves=[],staffN=[];
-async function load(){
-  if(busy)return;busy=true;
-  try{const d=await call("getData");
-    if(!d.ok){$("#note").innerHTML=`<div class="msg">${esc(d.msg)}</div>`;$("#sync").textContent="";return}
-    osInit(d.osApp);$("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[],staff:d.staff||[]}),same=sig===lastSig&&snap;lastSig=sig;
-    if(same){$("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});return}
-    snap=d.snap;pending=d.pending||[];staffN=d.staff||[];try{ls("siau-staff",JSON.stringify(staffN))}catch(e){}try{ls("siau-cache",sig)}catch(e){}
-    const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:(q.some(x=>x.at===a.at&&x.id===a.id)||Date.now()-a.at<120000));
-    $("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});qPaint();
-    fillPeople();render()}
-  catch(e){if(!snap){try{const c=JSON.parse(ls("siau-cache")||"null");if(c){snap=c.snap;pending=c.pending||[];fillPeople();render()}}catch(x){}}$("#sync").textContent=snap?"لا يوجد اتصال · تعرض آخر نسخة محفوظة":"تعذّر الاتصال، سيُعاد المحاولة";if(q.length)qPaint()}
-  finally{busy=false}}
-/* صندوق الصادر: التعديلات التي لم تصل للخادم تُحفظ في الجهاز وتُعاد تلقائياً */
-let q=[];try{q=JSON.parse(ls("siau-q")||"[]")}catch(e){q=[]}
-const qSave=()=>{ls("siau-q",JSON.stringify(q));qPaint()};
-function qPaint(){const e=$("#sync");if(q.length){e.textContent=`بانتظار الإرسال: ${q.length} · محفوظة على جهازك`;e.style.color="#ffd98a"}else e.style.color=""}
-async function send(a){const r=await call("act",{type:a.type,id:a.id,data:a.data,uid,who:who(),pin:ls("siau-pin")||""});if(r&&r.row)a.row=r.row;return r}
-const isMine=t=>!!t&&!!who()&&owns(t).includes(who());
-const canAct=t=>!who()||isMine(t);
-function guard(id,next){const t=tasks().find(x=>x.id===id);if(!t)return false;
-  if(!who()){askWho(()=>{if(isMine(t))next();else toast("هذه المهمة ليست مسندة إليك")});return false}
-  if(!isMine(t)){toast("هذه المهمة مسندة إلى "+(owns(t).join("، ")||"غيرك")+"، ولا يمكنك تعديلها");return false}return true}
-async function act(type,id,data){
-  if(type!=="set"||tasks().some(x=>x.id===id)){const t0=tasks().find(x=>x.id===id);if(t0&&!isMine(t0)){toast("لا يمكنك تعديل مهمة موظف آخر");return}}
-  else if(type==="set"&&data&&!owns(data).includes(who())){toast("يمكنك إضافة مهام لنفسك فقط");return}
-  const a={type,id,data,uid,ts:new Date().toISOString(),at:Date.now()};local.push(a);render();
-  if(q.length){q.push({type,id,data,at:a.at});qSave();qFlush();return}
-  try{await send(a)}catch(e){if(rej(e)){refused(a,e);return}q.push({type,id,data,at:a.at});qSave();toast("لا يوجد اتصال الآن. حُفظ التعديل على جهازك وسيُرسل تلقائياً")}}
-function refused(a,e){const i=local.findIndex(x=>x.at===a.at&&x.id===a.id);if(i>=0)local.splice(i,1);
-  if(/AUTH/.test(String(e&&e.message||e))){logout();paintWho()}render();toast("لم يُحفظ التعديل: "+rmsg(e))}
-let qBusy=false;
-async function qFlush(){if(!q.length||qBusy)return;qBusy=true;
-  try{while(q.length){const a=q[0];const l=local.find(x=>x.at===a.at&&x.id===a.id);try{await send(l||a);q.shift();qSave()}catch(e){if(rej(e)){q.shift();qSave();refused(a,e);continue}break}}}
-  finally{qBusy=false;qPaint()}}
-setInterval(qFlush,15000);addEventListener("online",qFlush);
-
-function fillPeople(){applyScope();if(!who()&&!ls("siau-asked")&&peopleList().length){ls("siau-asked","1");setTimeout(()=>askWho(null),400)}
-  const ss=SN(),secOpts=Object.entries(ss).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");
-  const f=$("#fsec"),fv=f.value;f.innerHTML=`<option value="">كل الأقسام</option>`+secOpts;f.value=fv;
-  $("#fsec2").innerHTML=secOpts;$("#flab").innerHTML=`<option value="">عامة</option>`+labs().map(l=>`<option>${esc(l.n)}</option>`).join("")}
-
-const item=(t,withSel)=>{const st=t.st||"todo",l=t.lab||"",ed=canAct(t);return `<div class="it ${st==="done"?"on":""} ${t.block&&st!=="done"?"bk":""} ${ed?"":"ro"}">
-  <button type="button" class="ck ${st==="done"?"on":st==="doing"?"doing":""}" ${ed?`data-ck="${esc(t.id)}"`:"disabled"} aria-label="${ed?(st==="done"?"إلغاء الإنجاز":"تم الإنجاز"):"مهمة موظف آخر — للعرض فقط"}">${st==="done"?"✓":""}</button>
-  <div class="tx"><div class="tt" ${ed?`data-ed="${esc(t.id)}"`:""} title="${esc(t.t)}">${esc(t.t)}</div><div class="mt">${l?`<span class="lab" style="color:${labC(l)}"><span class="dot" style="background:${labC(l)}"></span>${esc(l)}</span>`:""}${owns(t).length&&!$("#me").value?`<span>${ed?"":"🔒 "}${esc(owns(t).join("، "))}</span>`:""}${withSel&&t.due?`<span>${esc(t.due)}</span>`:""}
-  ${withSel&&ed?`<select class="ps" data-eis="${esc(t.id)}" aria-label="أيزنهاور"><option value="">أيزنهاور</option>${Object.entries(EIS).map(([k,n])=>`<option value="${k}" ${t.eis===k?"selected":""}>${n}</option>`).join("")}</select><select class="ps" data-par="${esc(t.id)}" aria-label="20/80"><option value="">20/80</option><option value="20" ${t.par==="20"?"selected":""}>20%</option><option value="80" ${t.par==="80"?"selected":""}>80%</option></select>`:""}
-  ${st==="done"&&t.doneBy?`<span class="who-done">✓ ${esc(t.doneBy)} · ${esc(dm(t.doneAt))}</span>`:""}
-  ${t.note?`<span class="nt">${esc(t.note)}</span>`:""}
-  ${t.block&&st!=="done"?`<span class="blk">عائق: ${esc(t.block)}${t.blockBy?` <small>(${esc(t.blockBy)})</small>`:""}${ed?`<button type="button" data-unbk="${esc(t.id)}">تم حلّه</button>`:""}</span>`:""}
-  ${ed&&(t.cm||[]).length?`<span class="cmt">${t.cm.slice(-3).map(m=>`<span class="cmm ${m.by==="المدير"?"mgr":""}"><small>${m.by==="المدير"?"💬 مدير الوحدة":esc(m.by)} · ${esc(dm(m.at))}</small>${esc(m.t)}</span>`).join("")}${t.cm.length>3?`<small class="cmmore">و${t.cm.length-3} رسائل أقدم</small>`:""}</span>`:""}
-  ${(t.photos||[]).length?`<span class="thumbs">${t.photos.slice(-4).map(f=>`<a href="https://drive.google.com/file/d/${esc(f)}/view" target="_blank" rel="noopener"><img loading="lazy" alt="صورة إثبات" src="https://drive.google.com/thumbnail?id=${esc(f)}&sz=w160"></a>`).join("")}</span>`:""}
-  ${upl[t.id]?`<span class="up">جارٍ رفع الصورة…</span>`:""}
-  ${ed?`<span class="acts2"><button type="button" class="ab" data-cmt="${esc(t.id)}">💬 تعليق</button><button type="button" class="ab ${(t.photos||[]).length?"on":""}" data-ph="${esc(t.id)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg> صورة${(t.photos||[]).length?` (${t.photos.length})`:""}</button>${st!=="done"?`<button type="button" class="ab" data-bk="${esc(t.id)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 3h2v18H5V3Zm3 1h10l-2 4 2 4H8V4Z"/></svg> عائق</button>`:""}</span>`:""}
-  </div></div>
-  ${ed?`<button type="button" class="x" data-x="${esc(t.id)}" aria-label="حذف المهمة">×</button>`:""}</div>`};
-const sortT=L=>L.slice().sort((a,b)=>((a.st==="done")-(b.st==="done"))||String(a.lab).localeCompare(String(b.lab))||((a.ord||0)-(b.ord||0)));
-
-function render(){
-  if(!snap)return;const L=mine(tasks()),td=today();
-  renderToday();renderGauges(td);renderAway(td);
-  if(view==="ag"){
-  const grp=(key,title,sub,list,cls)=>{const d=list.filter(t=>t.st==="done").length;return `<details class="ag ${cls||""}" data-k="${esc(key)}" ${closed.has(key)?"":"open"}><summary><b>${title}</b><small>${sub||""}</small><span class="cnt">${d}/${list.length}</span><i class="chev"></i></summary>${closed.has(key)?"":sortT(list).map(t=>item(t,false)).join("")}</details>`};
-  let h="";const late=L.filter(t=>t.st!=="done"&&t.due&&t.due<td);if(late.length)h+=grp("late","متأخرة","لم تُنجز في موعدها",late,"late");
-  const days=[...new Set(L.filter(t=>t.due&&!(t.st!=="done"&&t.due<td)).map(t=>t.due))].sort();
-  for(const ds of days){const d=new Date(ds+"T12:00");const l=L.filter(t=>t.due===ds&&!(t.st!=="done"&&ds<td));if(!l.length)continue;h+=grp(ds,`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`,[ds===td?"اليوم":"",...lvOn(ds).map(x=>(x.kind==="إجازة"?"🏖️ ":"⏰ ")+x.name)].filter(Boolean).join(" · "),l,ds===td?"tod":"")}
-  const nd=L.filter(t=>!t.due);if(nd.length)h+=grp("nodate","بدون تاريخ","",nd);
-  $("#v-ag").innerHTML=h||`<p class="empty">لا توجد مهام${$("#me").value?" مسندة إليك":""}.</p>`;
-  renderGrid(L,td);return}
-  // list
-  const counts=n=>{const l=L.filter(t=>(t.lab||"")===n);return [l.filter(t=>t.st==="done").length,l.length]};
-  const labNames=[...labs().map(l=>l.n).filter(n=>L.some(t=>t.lab===n)),...(L.some(t=>!t.lab)?[""]:[])];
-  if(labF&&!labNames.includes(labF))labF="";
-  $("#chips").innerHTML=`<button type="button" class="sc" data-lf="__all" aria-pressed="${!labF}"><b>كل المعامل</b><small>${L.filter(t=>t.st==="done").length} من ${L.length}</small></button>`+labNames.map(n=>{const[d,c]=counts(n);return `<button type="button" class="sc" data-lf="${esc(n)}" aria-pressed="${labF===n}"><b>${n?`<span class="dot" style="background:${labC(n)}"></span>`+esc(n):"عامة"}</b><small>${d} من ${c}</small></button>`}).join("");
-  const q=$("#q").value.trim(),sec=$("#fsec").value;
-  const cur=phOf(td);
-  $("#phs").innerHTML=PHW.map(([p,a,b])=>{const l=L.filter(t=>phT(t)===p),d=l.filter(t=>t.st==="done").length,pc=l.length?Math.round(d/l.length*100):0;
-    return `<button type="button" class="phc" data-phf="${p}" aria-pressed="${phF===p}" style="--pc:${PHC[p][0]};--pc2:${PHC[p][1]}"><small>المرحلة ${p}${p===cur?`<span class="now">الحالية</span>`:""}</small><b>${esc(PH[p].split(" · ")[1])}</b><small>${mm(a)} – ${mm(b)}</small><small>${d} منجزة من ${l.length}</small><span class="mini"><i style="width:${pc}%"></i></span></button>`}).join("");
-  const F=L.filter(t=>(!phF||phT(t)===phF)&&(!labF||(t.lab||"")===labF)&&(!sec||t.sec===sec)&&(!q||[t.t,t.own,t.lab,t.note].join(" ").includes(q)));
-  const groups=labNames.filter(n=>!labF||n===labF);
-  const lh=groups.map(n=>{const l=F.filter(t=>(t.lab||"")===n);if(!l.length)return"";const d=l.filter(t=>t.st==="done").length;return `<section class="grp"><h2>${n?`<span class="dot" style="background:${labC(n)}"></span>`+esc(n):"عامة"}<span class="cnt">${d} من ${l.length}</span></h2>${sortT(l).map(t=>item(t,true)).join("")}</section>`}).join("");
-  $("#list").innerHTML=lh||`<div class="empty">لا توجد مهام تطابق البحث.</div>`}
-
-
-const mm=x=>{const d=new Date(x+"T12:00");return MON[d.getMonth()]+" "+d.getFullYear()};
-function renderGauges(td){const A=tasks(),d=A.filter(t=>t.st==="done").length,p=A.length?Math.round(d/A.length*100):0;
-  $("#gpct").textContent=p+"%";$("#gbar").style.width=p+"%";$("#gcnt").textContent=`${d} منجزة من ${A.length} · قيد التنفيذ ${A.filter(t=>t.st==="doing").length}`;
-  const late=A.filter(t=>t.st!=="done"&&t.due&&t.due<td),hi=A.filter(t=>t.st!=="done"&&t.pri==="h"&&t.aud==="NC"&&!(t.due&&t.due<td)),bk=A.filter(t=>t.st!=="done"&&t.block);
-  const n=new Set([...late,...hi,...bk].map(t=>t.id)).size;$("#gan").textContent=n;$("#gatt").classList.toggle("zero",!n);
-  $("#gad").textContent=`${late.length} متأخرة · ${hi.length} عالية من بنود غير مطابقة · ${bk.length} عليها عائق`}
-function renderGrid(L,td){
-  document.querySelectorAll("#cm button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cm===cmode));
-  $("#v-ag").hidden=cmode!=="ag";$("#v-grid").hidden=cmode==="ag";$("#cnav").hidden=cmode==="ag";
-  $("#dghint").hidden=cmode==="ag";$("#phleg").hidden=cmode==="ag";if(cmode==="ag")return;
-  $("#phleg").innerHTML=PHW.map(([p,a,b])=>`<span><i style="background:${PHC[p][1]};border:1px solid ${PHC[p][0]}"></i>${esc(PH[p])}: ${mm(a)} – ${mm(b)}</span>`).join("");
-  const by={};for(const t of L)if(t.due)(by[t.due]=by[t.due]||[]).push(t);
-  let days=[];
-  if(cmode==="mo"){const f=new Date(cref.getFullYear(),cref.getMonth(),1),s0=new Date(f);s0.setDate(1-f.getDay());for(let i=0;i<42;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);days.push(d)}
-    while(days.length>35&&days.slice(-7).every(d=>d.getMonth()!==cref.getMonth()))days=days.slice(0,-7);
-    $("#ctitle").textContent=`${MON[cref.getMonth()]} ${cref.getFullYear()}`}
-  else{const s0=new Date(cref);s0.setDate(cref.getDate()-cref.getDay());for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);days.push(d)}
-    $("#ctitle").textContent=`${days[0].getDate()} ${MON[days[0].getMonth()]} – ${days[6].getDate()} ${MON[days[6].getMonth()]}`}
-  const we=days.some(d=>d.getDay()>4&&(by[fd(d)]||[]).length);if(!we)days=days.filter(d=>d.getDay()<5);
-  const n=we?7:5,cap=cmode==="mo"?3:99;
-  const chip=t=>{const c=labC(t.lab||"");return `<div class="cp ${t.st==="done"?"on":""} ${t.block&&t.st!=="done"?"bk":""}" style="--c:${c}" ${canAct(t)?`data-dg="${esc(t.id)}"`:`data-ro="1"`}><button type="button" class="mk" ${canAct(t)?`data-ck="${esc(t.id)}"`:"disabled"} aria-label="${canAct(t)?"تم الإنجاز":"مهمة موظف آخر"}">${t.st==="done"?"✓":""}</button><span class="cpt" title="${esc(t.t)}">${cmode==="wk"&&t.lab?`<span class="cl" style="--c:${c}">${esc(t.lab)}</span> `:""}${esc(t.t)}</span></div>`};
-  $("#v-grid").innerHTML=`<div class="g5 ${cmode==="mo"?"mov":"wkv"}" style="--n:${n}">${days.slice(0,n).map(d=>`<div class="dw">${DOW[d.getDay()]}</div>`).join("")}${days.map(d=>{const ds=fd(d),l=sortT(by[ds]||[]);
-    return `<div class="day ${cmode==="mo"&&d.getMonth()!==cref.getMonth()?"out":""} ${ds===td?"tod":""}" data-day="${ds}" data-pz="${phOf(ds)}"><div class="dn">${cmode==="wk"?DOW[d.getDay()]+" ":""}${d.getDate()}${l.length?` · ${l.filter(t=>t.st==="done").length}/${l.length}`:""}</div>${lvOn(ds).map(x=>`<div class="lvm" title="${esc(x.kind+": "+x.name)}">${x.kind==="إجازة"?"🏖️":"⏰"} ${esc(x.name.split(" ")[0])}</div>`).join("")}${l.slice(0,cap).map(chip).join("")}${l.length>cap?`<div class="more">+${l.length-cap} أخرى</div>`:""}</div>`}).join("")}</div>`}
-
-/* سحب وإفلات المهام بين الأيام */
-let dg=null,noClick=false;
-function dgStart(){if(!dg||dg.on)return;dg.on=true;const r=dg.el.getBoundingClientRect();dg.dx=dg.x-r.left;dg.dy=dg.y-r.top;
-  const g=dg.el.cloneNode(true);g.classList.add("dragghost");g.style.width=Math.min(r.width,240)+"px";document.body.append(g);dg.g=g;dg.el.classList.add("lift");document.body.classList.add("dragging");dgMove(dg.x,dg.y);dg.raf=requestAnimationFrame(dgScroll);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
-function dgScroll(){if(!dg||!dg.on)return;const m=70,y=dg.cy;let v=0;if(y<m)v=-(m-y)/4;else if(y>innerHeight-m)v=(y-(innerHeight-m))/4;if(v){scrollBy(0,v);dgMove(dg.cx,dg.cy)}dg.raf=requestAnimationFrame(dgScroll)}
-function dgMove(x,y){if(!dg||!dg.on)return;dg.cx=x;dg.cy=y;dg.g.style.transform=`translate3d(${x-dg.dx}px,${y-dg.dy}px,0)`;
-  const el=document.elementFromPoint(x,y),d=el&&el.closest(".day");if(d!==dg.over){dg.over&&dg.over.classList.remove("drop");dg.over=d;d&&d.dataset.day!==dg.from&&d.classList.add("drop")}}
-function dgEnd(drop){if(!dg)return;clearTimeout(dg.timer);cancelAnimationFrame(dg.raf);const was=dg.on,d=dg.over,id=dg.id,from=dg.from,ok=drop&&d&&d.dataset.day&&d.dataset.day!==from;
-  if(dg.g){const g=dg.g;if(ok||matchMedia("(prefers-reduced-motion: reduce)").matches){g.classList.add("drop");setTimeout(()=>g.remove(),160)}else{const r=dg.el.getBoundingClientRect();g.classList.add("back");requestAnimationFrame(()=>{g.style.transform=`translate3d(${r.left}px,${r.top}px,0)`});setTimeout(()=>g.remove(),240)}}dg.el.classList.remove("lift");d&&d.classList.remove("drop");document.body.classList.remove("dragging");dg=null;
-  if(was){noClick=true;setTimeout(()=>noClick=false,60);if(ok){const ds=d.dataset.day,dd=new Date(ds+"T12:00");act("patch",id,{due:ds});toast(`نُقلت إلى ${DOW[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]}`,()=>act("patch",id,{due:from}))}}}
-document.addEventListener("pointerdown",e=>{const el=e.target.closest(".cp[data-dg]");if(!el||(e.target.closest(".mk")&&e.pointerType==="mouse")||e.button>0)return;
-  const t=tasks().find(x=>x.id===el.dataset.dg);if(!t)return;dg={el,id:t.id,from:t.due,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse",on:false};
-  if(dg.touch)dg.timer=setTimeout(dgStart,320)});
-document.addEventListener("pointermove",e=>{if(!dg)return;const mv=Math.hypot(e.clientX-dg.x,e.clientY-dg.y);
-  if(!dg.on){if(dg.touch){if(mv>10){clearTimeout(dg.timer);dg=null}return}if(mv>6){dgStart()}else return}
-  e.preventDefault();dgMove(e.clientX,e.clientY)},{passive:false});
-document.addEventListener("touchmove",e=>{if(dg&&dg.on)e.preventDefault()},{passive:false});
-document.addEventListener("pointerup",()=>dgEnd(true));document.addEventListener("pointercancel",()=>dgEnd(false));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")dgEnd(false)});
-document.addEventListener("contextmenu",e=>{if(e.target.closest(".cp"))e.preventDefault()});
-
-/* هوية الموظف */
-let whoNext=null,phId=null,bkId=null;const upl={};
-function openD(sel){try{$(sel).showModal()}catch(e){$(sel).setAttribute("open","")}}
-function peopleList(){if(!staffN.length){try{staffN=JSON.parse(ls("siau-staff")||"[]")}catch(e){}}if(staffN.length)return [...staffN].sort((a,b)=>a.localeCompare(b,"ar"));if(!snap)return[];return [...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"))}
-function askWho(next){whoNext=next;$("#whopin").value="";$("#whoerr").hidden=true;$("#whosel").innerHTML=`<option value="">اختر…</option>`+peopleList().map(p=>`<option ${p===who()?"selected":""}>${esc(p)}</option>`).join("");openD("#whod")}
-$("#whof").addEventListener("submit",async e=>{e.preventDefault();const n=$("#whosel").value,p=$("#whopin").value.trim(),er=$("#whoerr"),btn=e.target.querySelector("[type=submit]");if(!n||!/^\d{4}$/.test(p)){er.textContent="أدخل الرمز من 4 أرقام";er.hidden=false;return}
-  er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التحقق…";
-  try{const lr=await call("login",{type:"login",who:n,pin:p});if(lr&&lr.nid)ls("siau-nid",lr.nid);ls("siau-who",n);ls("siau-pin",p);ls("siau-scope","me");$("#whod").close();paintWho();render();toast("أهلاً "+n);osSync();fetchMine();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)}
-  catch(x){er.textContent=rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى";er.hidden=false;$("#whopin").select()}
-  finally{btn.disabled=false;btn.textContent="دخول"}});
-$("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
-$("#pincancel").onclick=()=>$("#pind").close();
-$("#pinout").onclick=()=>{if(q.length&&!confirm("لديك تعديلات لم تُرسل بعد، وستُرسل بعد دخولك مرة أخرى. هل تريد الخروج؟"))return;logout();try{localStorage.removeItem("siau-nid");localStorage.removeItem("siau-myleaves")}catch(x){}leaves=[];osSync();$("#pind").close();paintWho();render();toast("تم تسجيل الخروج")};
-$("#pinf").addEventListener("submit",async e=>{e.preventDefault();const o=$("#pino").value.trim(),n=$("#pinn").value.trim(),c=$("#pinc").value.trim(),er=$("#pinerr"),btn=e.target.querySelector("[type=submit]");
-  const bad=m=>{er.textContent=m;er.hidden=false};
-  if(!/^\d{4}$/.test(o)||!/^\d{4}$/.test(n))return bad("الرمز 4 أرقام");if(n!==c)return bad("تأكيد الرمز الجديد غير مطابق");if(n===o)return bad("الرمز الجديد مطابق للحالي");
-  er.hidden=true;btn.disabled=true;btn.textContent="جارٍ الحفظ…";
-  try{await call("changePin",{type:"chpin",who:who(),pin:o,newPin:n});ls("siau-pin",n);$("#pind").close();toast("تم تغيير رمزك السري")}
-  catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
-  finally{btn.disabled=false;btn.textContent="تغيير الرمز"}});
-function paintWho(){$("#lvbtn").hidden=!who();setTimeout(paintPush,0);$("#iam").textContent=who()?"👤 "+who():"🔑 دخول";$("#iam").title=who()?"حسابي وتغيير الرمز":"";applyScope()}
-function applyScope(){const sc=ls("siau-scope")||"me",w=who();$("#me").value=(sc==="me"&&w)?w:"";$("#scope").hidden=!w;document.querySelectorAll("#scope button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scope===(w?sc:"all"))))}
-function setSt(id,nx){const t=tasks().find(x=>x.id===id);if(!t)return;if(nx==="done"&&!who()){askWho(()=>setSt(id,nx));return}
-  const prev={st:t.st||"todo",doneBy:t.doneBy||"",doneAt:t.doneAt||""};
-  act("patch",id,nx==="done"?{st:"done",doneBy:who(),doneAt:new Date().toISOString()}:{st:nx,doneBy:"",doneAt:""});
-  if(nx==="done")toast("أُنجزت المهمة",()=>act("patch",id,prev))}
-function pickPhoto(id){if(!who()){askWho(()=>pickPhoto(id));return}phId=id;$("#phin").value="";$("#phin").click()}
-function openBlock(id){if(!who()){askWho(()=>openBlock(id));return}bkId=id;const t=tasks().find(x=>x.id===id);$("#bkt").textContent=t?t.t:"";$("#bkf").reset();openD("#bkd")}
-/* العائق */
-$("#bkf").addEventListener("submit",e=>{e.preventDefault();const b=e.target.b.value.trim();if(!b||!bkId)return;act("patch",bkId,{block:b,blockBy:who(),blockAt:new Date().toISOString()});$("#bkd").close();toast("أُرسل العائق للمدير")});
-$("#bkcancel").onclick=()=>$("#bkd").close();
-/* صورة الإثبات */
-async function shrink(file){const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
-  const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.72)}
-$("#phin").addEventListener("change",async()=>{const f=$("#phin").files[0],id=phId;if(!f||!id)return;upl[id]=1;render();
-  try{const b64=await shrink(f);const r=await call("uploadPhoto",{type:"photo",id,b64,uid,who:who(),pin:ls("siau-pin")||""});if(!r||!r.fid)throw new Error("no id");const t=tasks().find(x=>x.id===id);delete upl[id];
-    act("patch",id,{photos:[...((t&&t.photos)||[]),r.fid].slice(-8),photoBy:who(),photoAt:new Date().toISOString()});toast("أُرفقت الصورة")}
-  catch(e){delete upl[id];render();toast("تعذّر رفع الصورة، حاول مرة أخرى")}});
-/* بطاقة اليوم */
-function renderToday(){const el=$("#today"),me=who();if(!snap||!me){el.hidden=true;return}
-  const td=today(),T=tasks().filter(t=>owns(t).includes(me));const late=T.filter(t=>t.st!=="done"&&t.due&&t.due<td),now=T.filter(t=>t.due===td),bk=T.filter(t=>t.block&&t.st!=="done");
-  const all=[...now,...late],d=now.filter(t=>t.st==="done").length,n=now.length,p=n?Math.round(d/n*100):0,h=new Date().getHours();
-  el.hidden=false;el.innerHTML=`<h2>${h<12?"صباح الخير":"مساء الخير"} ${esc(me)}</h2><p class="sub">${n?`أنجزت ${d} من ${n} من مهام اليوم`:all.length?"لا مهام لليوم، لكن لديك متأخرة":"لا مهام عليك اليوم"}</p>
-  ${n?`<div class="pbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`:""}
-  <div class="tstats"><span>اليوم <b>${n-d}</b> متبقية</span>${late.length?`<span class="bad">متأخرة <b>${late.length}</b></span>`:""}${bk.length?`<span class="bad">عليها عائق <b>${bk.length}</b></span>`:""}<span>كل مهامي <b>${T.filter(t=>t.st!=="done").length}</b> مفتوحة</span></div>
-  ${n||late.length?`<button type="button" class="btn tgo" id="tgo">عرض مهام اليوم</button>`:""}`}
-/* التثبيت على الشاشة الرئيسية */
-let bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;showInst()});
-function showInst(){if(ls("siau-inst")==="x"||matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!bip&&!ios)return;
-  const el=$("#inst");el.hidden=false;el.innerHTML=`<span class="grow">${bip?"ثبّت «منجز» على جوالك لتفتحه كتطبيق.":"لتثبيتها كتطبيق: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»."}</span>${bip?`<button type="button" class="btn" id="instb">تثبيت</button>`:""}<button type="button" class="btn ghost" id="instx">لاحقاً</button>`}
-document.addEventListener("click",e=>{if(e.target.id==="instb"&&bip){bip.prompt();bip=null;$("#inst").hidden=true}if(e.target.id==="instx"){ls("siau-inst","x");$("#inst").hidden=true}});
-setTimeout(showInst,1500);
-let toastT;function toast(msg,undo){document.querySelector(".toast")?.remove();clearTimeout(toastT);const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");const s=document.createElement("span");s.textContent=msg;d.append(s);
-  if(undo){const b=document.createElement("button");b.type="button";b.textContent="تراجع";b.onclick=()=>{d.remove();undo()};d.append(b)}document.body.append(d);toastT=setTimeout(()=>d.remove(),8000)}
-
-document.addEventListener("click",e=>{if(noClick){e.stopPropagation();return}
-  const tb=e.target.closest(".tab");if(tb){view=tb.dataset.v;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b===tb));$("#v-cal").hidden=view!=="ag";$("#v-ls").hidden=view!=="ls";render();return}
-  const cmb=e.target.closest("[data-cm]");if(cmb){cmode=cmb.dataset.cm;ls("siau-cm",cmode);render();return}
-  const nv=e.target.closest("[data-nav]");if(nv){const k=+nv.dataset.nav;if(!k)cref=new Date();else if(cmode==="mo")cref=new Date(cref.getFullYear(),cref.getMonth()+k,1);else{cref=new Date(cref);cref.setDate(cref.getDate()+7*k)}render();return}
-  const ck=e.target.closest("[data-ck]");if(ck){const t=tasks().find(x=>x.id===ck.dataset.ck);if(!t)return;
-    const nx=view==="ls"?{todo:"doing",doing:"done",done:"todo"}[t.st||"todo"]:(t.st==="done"?"todo":"done");
-    if(guard(t.id,()=>setSt(t.id,nx)))setSt(t.id,nx);return}
-  const ph=e.target.closest("[data-ph]");if(ph){if(guard(ph.dataset.ph,()=>pickPhoto(ph.dataset.ph)))pickPhoto(ph.dataset.ph);return}
-  const bk=e.target.closest("[data-bk]");if(bk){if(guard(bk.dataset.bk,()=>openBlock(bk.dataset.bk)))openBlock(bk.dataset.bk);return}
-  const ub=e.target.closest("[data-unbk]");if(ub){const t=tasks().find(x=>x.id===ub.dataset.unbk);if(!t)return;const run=()=>{const old={block:t.block,blockBy:t.blockBy||"",blockAt:t.blockAt||""};act("patch",t.id,{block:"",blockBy:"",blockAt:""});toast("أُزيل العائق",()=>act("patch",t.id,old))};if(guard(t.id,run))run();return}
-  if(e.target.closest("#iam")){if(who()){$("#pinf").reset();$("#pinerr").hidden=true;$("#pinwho").textContent="أنت داخل باسم "+who()+".";pushStatus();$("#pind").showModal()}else askWho(null);return}
-  if(e.target.closest("#tgo")){cmode="ag";ls("siau-cm",cmode);document.querySelector('.tab[data-v="ag"]').click();closed.delete(today());render();setTimeout(()=>document.querySelector(`details[data-k="${today()}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),60);return}
-  const x=e.target.closest("[data-x]");if(x){const t=tasks().find(y=>y.id===x.dataset.x);if(!t)return;const run=()=>{act("del",t.id);const bak={...t};delete bak.id;toast("حُذفت المهمة",()=>act("set",t.id,bak))};if(guard(t.id,run))run();return}
-  const pf=e.target.closest("[data-phf]");if(pf){phF=phF===pf.dataset.phf?"":pf.dataset.phf;render();return}
-  const lf=e.target.closest("[data-lf]");if(lf){labF=lf.dataset.lf==="__all"?"":(labF===lf.dataset.lf?"":lf.dataset.lf);render();return}
-  const ed=e.target.closest("[data-ed]");if(ed){if(guard(ed.dataset.ed,()=>openDlg(tasks().find(y=>y.id===ed.dataset.ed))))openDlg(tasks().find(y=>y.id===ed.dataset.ed));return}
-  const dy=e.target.closest("[data-day]");if(dy){cmode="ag";ls("siau-cm",cmode);closed.delete(dy.dataset.day);render();setTimeout(()=>document.querySelector(`details[data-k="${dy.dataset.day}"]`)?.scrollIntoView({behavior:"smooth",block:"start"}),50)}});
-document.addEventListener("change",e=>{const a=e.target.closest("[data-eis]");if(a){act("patch",a.dataset.eis,{eis:a.value});return}const b=e.target.closest("[data-par]");if(b)act("patch",b.dataset.par,{par:b.value})});
-document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-k]"))return;d.open?closed.delete(d.dataset.k):closed.add(d.dataset.k);ls("siau-agc",JSON.stringify([...closed]));if(d.open&&!d.querySelector(".it"))render()},true);
-$("#scope").addEventListener("click",e=>{const b=e.target.closest("[data-scope]");if(!b)return;ls("siau-scope",b.dataset.scope);applyScope();render()});
-$("#q").addEventListener("input",render);$("#fsec").addEventListener("input",render);
-function workDay(){let d=new Date();while(d.getDay()===5||d.getDay()===6)d.setDate(d.getDate()+1);return fd(d)}
-function openDlg(t){editId=t?t.id:null;$("#dt").textContent=t?"تعديل المهمة":"مهمة جديدة";const f=$("#tf");f.reset();
-  const v=t||{st:"todo",pri:"m",due:workDay(),lab:labF||"",sec:Object.keys(SN())[0]||"ops"};
-  for(const k of ["t","lab","sec","due","st","pri","eis","par","own","note"])if(f[k])f[k].value=v[k]??"";if(!t)f.own.value=who();
-  try{$("#dlg").showModal()}catch(e){$("#dlg").setAttribute("open","")}}
-$("#add").onclick=()=>{if(!who()){askWho(()=>who()&&openDlg(null));return}openDlg(null)};$("#cancel").onclick=()=>$("#dlg").close();
-$("#tf").addEventListener("submit",e=>{e.preventDefault();const f=e.target,o={};for(const k of ["t","lab","sec","due","st","pri","eis","par","own","note"])o[k]=String(f[k].value||"").trim();if(!o.t)return;
-  if(!o.due)o.due=workDay();delete o.own;if(!editId){o.own=who();o.by=who()}
-  if(editId){const old=tasks().find(t=>t.id===editId)||{};const ch={};for(const k in o)if((old[k]??"")!==o[k])ch[k]=o[k];if(Object.keys(ch).length)act("patch",editId,ch)}
-  else{o.fol="عبدالله جوهر";o.freq="once";o.ord=999;o.ph=phOf(o.due||today())||"1";act("set","g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o)}
-  $("#dlg").close()});
-local.push(...q.map(a=>({...a,uid,ts:""})));qPaint();setTimeout(qFlush,1500);
-/* ===== إشعارات الجوال (OneSignal) ===== */
-let osP=null,osApp0="",osErr="";const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-function osInit(appId){osApp0=appId||"";if(osP||!appId||!API||location.protocol==="file:")return;
-  osP=new Promise(res=>{window.OneSignalDeferred=window.OneSignalDeferred||[];
-    OneSignalDeferred.push(async OS=>{try{await OS.init({appId,safari_web_id:"web.onesignal.auto.0d033746-9b8a-4e2f-a0e7-88cee0acb9dd",serviceWorkerPath:"push/onesignal/OneSignalSDKWorker.js",serviceWorkerParam:{scope:location.pathname.replace(/[^/]*$/,"")+"push/onesignal/"}});res(OS)}catch(e){console.warn(e);osErr=String(e&&e.message||e);res(null)}});
-    const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;sc.onerror=()=>{osErr="تعذر تحميل خدمة الإشعارات";res(null)};document.head.append(sc)});
-  osP.then(async OS=>{if(!OS)return;try{OS.Notifications.addEventListener("permissionChange",paintPush)}catch(e){}
-    if(who()&&!ls("siau-nid")){try{const r=await call("login",{type:"login",who:who(),pin:ls("siau-pin")||""});if(r&&r.nid)ls("siau-nid",r.nid)}catch(e){}}
-    osSync();paintPush()})}
-async function osSync(){if(!osP)return;const OS=await osP;if(!OS)return;try{const n=ls("siau-nid");if(who()&&n)await OS.login(n);else await OS.logout()}catch(e){}}
-async function paintPush(){const el=$("#pushb");const px=Number(ls("siau-pushx")||0);if(!who()||(px&&Date.now()-px<3*864e5)){el.hidden=true;return}
-  if(isIOS&&!standalone){el.hidden=false;el.innerHTML=`<span class="grow">🔔 لتصلك إشعارات مهامك على iPhone: ثبّت «منجز» على الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من الأيقونة.</span><button type="button" class="btn ghost" id="pushx">لاحقاً</button>`;return}
-  const OS=osP&&await osP;if(!OS||!OS.Notifications.isPushSupported()){el.hidden=true;return}
-  const perm=OS.Notifications.permission,on=perm&&OS.User.PushSubscription.optedIn;
-  if(on){el.hidden=true;return}
-  el.hidden=false;el.innerHTML=`<span class="grow">🔔 فعّل الإشعارات ليصلك تنبيه بمهامك كل صباح وعند إسناد مهمة جديدة لك.</span><button type="button" class="btn" id="pushon">تفعيل الإشعارات</button><button type="button" class="btn ghost" id="pushx">لاحقاً</button>`}
-document.addEventListener("click",async e=>{
-  if(e.target.id==="pushx"){ls("siau-pushx",String(Date.now()));$("#pushb").hidden=true;return}
-  if(e.target.id==="pushon"){const OS=osP&&await osP;if(!OS)return;try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn();await osSync()}catch(x){}
-    if(OS.Notifications.permission)toast("تم تفعيل الإشعارات ✓");if($("#pind").open)pushStatus();else if(Notification&&Notification.permission==="denied")toast("الإشعارات مرفوضة. فعّلها من إعدادات المتصفح للموقع");paintPush()}});
-
-async function pushStatus(){const el=$("#pushst");const set=(t,btn)=>{el.innerHTML=`🔔 <b>الإشعارات:</b> ${t}${btn?` <button type="button" class="btn" id="pushon" style="margin-inline-start:8px;min-height:34px;padding:4px 12px">تفعيل</button>`:""}`};
-  if(!API)return set("غير متاحة في هذه النسخة من الصفحة");
-  if(!osApp0)return set("لم تُفعَّل من الخادم بعد (نسخة Apps Script لا تحتوي App ID أو لم يُنشر إصدار جديد)");
-  if(isIOS&&!standalone)return set("على iPhone افتح «منجز» من أيقونته على الشاشة الرئيسية، لا من Safari");
-  set("جارٍ التحقق…");const OS=osP&&await osP;
-  if(!OS)return set("تعذر تشغيل خدمة الإشعارات"+(osErr?": "+esc(osErr):""));
-  if(!OS.Notifications.isPushSupported())return set("هذا المتصفح لا يدعم الإشعارات");
-  if(typeof Notification!=="undefined"&&Notification.permission==="denied")return set("مرفوضة من إعدادات الجوال أو المتصفح لهذا الموقع. فعّلها من الإعدادات ثم أعد المحاولة");
-  if(OS.Notifications.permission&&OS.User.PushSubscription.optedIn)return set("مفعّلة ✓");
-  set("غير مفعّلة",true)}
-
-/* ===== التعليقات مع مدير الوحدة ===== */
-let cmId="";
-function openCm(id){const t=tasks().find(x=>x.id===id);if(!t)return;cmId=id;$("#cmf").reset();$("#cmtt").textContent=t.t;$("#cmd").showModal()}
-$("#cmcancel").onclick=()=>$("#cmd").close();
-$("#cmf").addEventListener("submit",e=>{e.preventDefault();const t=tasks().find(x=>x.id===cmId),tx=e.target.t.value.trim();if(!t||!tx)return;
-  act("patch",t.id,{cm:[...(t.cm||[]),{by:who(),t:tx.slice(0,1000),at:new Date().toISOString()}]});$("#cmd").close();toast("أُرسل تعليقك لمدير الوحدة")});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cmt]");if(!b)return;const id=b.dataset.cmt;if(guard(id,()=>openCm(id)))openCm(id)});
-
-/* ===== الإجازات والاستئذان (خاصة: كل موظف يرى طلباته فقط) ===== */
-try{leaves=JSON.parse(ls("siau-myleaves")||"[]")}catch(e){leaves=[]}
-async function fetchMine(){if(!who()){leaves=[];return}try{const r=await call("myLeaves",{type:"myleaves",who:who(),pin:ls("siau-pin")||""});leaves=(r&&r.leaves)||[];ls("siau-myleaves",JSON.stringify(leaves));render();if($("#lvd").open)lvMine()}catch(e){}}
-setTimeout(fetchMine,1500);setInterval(fetchMine,600000);
-const lvOn=ds=>leaves.filter(l=>l.from<=ds&&l.to>=ds);
-const lvDay=ds=>{const d=new Date(ds+"T12:00");return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]};
-const lvTxt=l=>l.kind==="استئذان"?`${lvDay(l.from)} من ${l.tf} إلى ${l.tt}`:(l.from===l.to?lvDay(l.from):`حتى ${lvDay(l.to)}`);
-function renderAway(td){const el=$("#away"),now=lvOn(td),wk=addD(td,7),up=leaves.filter(l=>l.from>td&&l.from<=wk).sort((a,b)=>a.from.localeCompare(b.from));
-  if(!now.length&&!up.length){el.hidden=true;return}el.hidden=false;
-  el.innerHTML=(now.length?`<div><b>أنت اليوم في:</b> ${now.map(l=>`${l.kind==="إجازة"?"🏖️":"⏰"} ${l.kind} <span class="up">(${esc(l.kind==="استئذان"?l.tf+"–"+l.tt:lvTxt(l))})</span>`).join(" · ")}</div>`:"")
-   +(up.length?`<div class="up">طلباتك القادمة: ${up.map(l=>`${l.kind} ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" "+lvTxt(l)))}`).join(" · ")}</div>`:"")}
-function addD(ds,n){const d=new Date(ds+"T12:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function lvKind(){const k=$("#lvf").kind.value,isP=k==="استئذان";document.querySelectorAll(".lvt").forEach(e=>e.hidden=!isP);$(".lvto").hidden=isP;$(".lvfrom").textContent=isP?"التاريخ":"من تاريخ"}
-function lvMine(){const td=today(),m=leaves.filter(l=>l.name===who()&&l.to>=td).sort((a,b)=>a.from.localeCompare(b.from));
-  $("#lvmine").innerHTML=m.length?`<b style="font-size:14px">طلباتك القادمة</b>`+m.map(l=>`<div class="lvi"><span>${l.kind==="إجازة"?"🏖️":"⏰"} ${l.kind} · ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" إلى "+lvDay(l.to)))}</span><button type="button" class="btn ghost" data-lvx="${esc(l.id)}">إلغاء</button></div>`).join(""):""}
-function openLeave(){if(!who()){askWho(openLeave);return}fetchMine();const f=$("#lvf");f.reset();let d=addD(today(),1);while([5,6].includes(new Date(d+"T12:00").getDay()))d=addD(d,1);f.from.value=d;f.to.value=d;f.from.min=today();f.to.min=today();$("#lverr").hidden=true;lvKind();lvMine();$("#lvd").showModal()}
-$("#lvbtn").onclick=openLeave;$("#lvcancel").onclick=()=>$("#lvd").close();
-$("#lvf").addEventListener("change",e=>{if(e.target.name==="kind")lvKind();if(e.target.name==="from"&&$("#lvf").to.value<e.target.value)$("#lvf").to.value=e.target.value});
-$("#lvf").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,er=$("#lverr"),btn=f.querySelector("[type=submit]"),k=f.kind.value;
-  const bad=m=>{er.textContent=m;er.hidden=false};
-  if(!f.from.value)return bad("اختر التاريخ");if(k==="إجازة"&&f.to.value&&f.to.value<f.from.value)return bad("تاريخ النهاية قبل البداية");if(k==="استئذان"&&!(f.tt.value>f.tf.value))return bad("وقت النهاية يجب أن يكون بعد البداية");
-  er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التسجيل…";
-  try{const r=await call("addLeave",{type:"leave",who:who(),pin:ls("siau-pin")||"",kind:k,from:f.from.value,to:k==="إجازة"?(f.to.value||f.from.value):f.from.value,tf:f.tf.value,tt:f.tt.value,note:f.note.value.trim()});
-    $("#lvd").close();fetchMine();toast(`سُجّل ${k==="إجازة"?"طلب الإجازة":"الاستئذان"} وأُبلغ المدير`+(r&&r.moved?` · أُجّلت ${r.moved} ${r.moved>2?"مهام":"مهمة"} إلى ${lvDay(r.back)}`:""));lastSig="";load()}
-  catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
-  finally{btn.disabled=false;btn.textContent="تسجيل وإبلاغ المدير"}});
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-lvx]");if(!b)return;if(!confirm("إلغاء هذا الطلب؟ سيُبلَّغ المدير بالإلغاء. المهام المؤجلة تبقى في مواعيدها الجديدة."))return;
-  b.disabled=true;try{await call("cancelLeave",{type:"leavecancel",who:who(),pin:ls("siau-pin")||"",id:b.dataset.lvx});leaves=leaves.filter(l=>l.id!==b.dataset.lvx);lvMine();render();toast("أُلغي الطلب");lastSig="";load()}catch(x){b.disabled=false;toast(rej(x)?rmsg(x):"تعذر الاتصال")}});
-
-/* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-09d";let updBusy=false;
-async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
-  const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
-  if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
-setTimeout(checkUpd,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
-paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+/* ===== أدوات ===== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const devBySn = sn=>DEVICES.find(d=>d[0]===Number(sn));
+const zones = (()=>{const m={};DEVICES.forEach(d=>{const k=d[2]+'|'+d[3];(m[k]=m[k]||{lab:d[2],loc:d[3],list:[]}).list.push(d);});return Object.values(m).sort((a,b)=>a.lab.localeCompare(b.lab)||a.loc.localeCompare(b.loc,'en',{numeric:true}));})();
+const labs = [...new Set(zones.map(z=>z.lab))];
+const zoneOf = (lab,loc)=>zones.find(z=>z.lab===lab&&z.loc===loc);
+const zlabel = (lab,loc)=>lab+' · '+loc;
+const STATUS = {pending:'بانتظار الموافقة',approved:'موافق عليه',rejected:'مرفوض',cancelled:'ملغي',revoked:'أُلغيت الموافقة'};
+const today = ()=>new Date().toISOString().slice(0,10);
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='toast',3200);}
+async function api(action,payload){
+  if(!API_URL) throw new Error('الصفحة غير مرتبطة بالخادم بعد');
+  let r; try{ r = await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action},payload||{}))}); }catch(e){ throw new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.'); }
+  let j; try{ j = await r.json(); }catch(e){ throw new Error('استجابة غير صالحة من الخادم'); }
+  if(!j.ok) throw new Error(j.error||'حدث خطأ');
+  return j;
 }
+function save(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function load(k){try{return JSON.parse(sessionStorage.getItem(k));}catch(e){return null;}}
+function busy(btn,fn){return async()=>{btn.disabled=true;try{await fn();}catch(e){toast(e.message,true);}btn.disabled=false;};}
+
+/* ===== اختيار الأجهزة (مكوّن) ===== */
+function devPicker(id,zone,selected){
+  const list = zone?zone.list:[];
+  const sel = new Set((selected||[]).map(Number));
+  const groups = {}; list.forEach(d=>{(groups[d[4]||'أخرى']=groups[d[4]||'أخرى']||[]).push(d);});
+  const cats = Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length||a.localeCompare(b,'ar'));
+  const body = cats.map((c,gi)=>`<div class="grp" data-g="${gi}"><div class="grp-h"><span>${esc(c)} <span class="cnt">${groups[c].length}</span></span><button type="button" class="btn sm" onclick="devGroup('${id}',${gi},this)">تحديد المجموعة</button></div>${groups[c].sort((a,b)=>a[1].localeCompare(b[1],'en',{numeric:true})).map(d=>`<label class="dev" data-t="${esc((d[1]+' '+c).toLowerCase())}"><input type="checkbox" value="${d[0]}"${sel.has(d[0])?' checked':''} onchange="devCount('${id}')"><span><span class="n">${esc(d[1])}</span><br><span class="m">#${d[0]}</span></span></label>`).join('')}</div>`).join('');
+  return `<div class="dev-tools"><input type="search" placeholder="ابحث باسم الجهاز أو نوعه…" oninput="devFilter('${id}',this.value)" aria-label="بحث"><button type="button" class="btn sm" onclick="devAll('${id}',true)">تحديد الكل</button><button type="button" class="btn sm" onclick="devAll('${id}',false)">مسح</button></div>
+  <div class="sub" style="margin:0 0 8px">اختر جهازاً أو أكثر — المختار: <span class="cnt" id="${id}-c">${sel.size}</span> من ${list.length}</div>
+  <div class="dev-box" id="${id}">${list.length?body:'<div style="padding:16px;color:var(--faint)">اختر المعمل أولاً</div>'}</div>`;
+}
+function devFilter(id,q){q=q.trim().toLowerCase();document.querySelectorAll('#'+id+' .dev').forEach(e=>e.classList.toggle('hide',!!q&&e.dataset.t.indexOf(q)<0));document.querySelectorAll('#'+id+' .grp').forEach(g=>g.classList.toggle('hide',!g.querySelector('.dev:not(.hide)')));}
+function devAll(id,on){document.querySelectorAll('#'+id+' .dev:not(.hide) input').forEach(i=>i.checked=on);devCount(id);}
+function devGroup(id,gi,btn){const g=document.querySelector('#'+id+' .grp[data-g="'+gi+'"]');const ins=[...g.querySelectorAll('.dev:not(.hide) input')];const all=ins.every(i=>i.checked);ins.forEach(i=>i.checked=!all);btn.textContent=all?'تحديد المجموعة':'إلغاء المجموعة';devCount(id);}
+function devCount(id){const c=$('#'+id+'-c');if(c)c.textContent=document.querySelectorAll('#'+id+' input:checked').length;}
+function devVals(id){return [...document.querySelectorAll('#'+id+' input:checked')].map(i=>Number(i.value));}
+function zoneSelects(prefix,cur,onchange,exclude){
+  const lab = cur?cur.lab:labs[0];
+  return `<div class="row"><div class="f"><label for="${prefix}-lab">الوحدة</label><select id="${prefix}-lab" onchange="${onchange}(true)">${labs.map(l=>`<option${l===lab?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
+  <div class="f"><label for="${prefix}-loc">المعمل / المنطقة</label><select id="${prefix}-loc" onchange="${onchange}(false)"></select></div></div>`;
+}
+function fillLocs(prefix,cur,exclude){
+  const lab=$('#'+prefix+'-lab').value, sel=$('#'+prefix+'-loc');
+  const opts = zones.filter(z=>z.lab===lab && !(exclude&&exclude.lab===z.lab&&exclude.loc===z.loc));
+  sel.innerHTML = '<option value="">اختر…</option>'+opts.map(z=>`<option value="${esc(z.loc)}"${cur&&cur.loc===z.loc?' selected':''}>${esc(z.loc)} (${z.list.length} جهاز)</option>`).join('');
+}
+
+/* ===== الواجهة العامة ===== */
+let mode = 'register';
+let me = load('me'); let prof = load('prof');
+function render(){
+  const adm = location.hash==='#admin';
+  $('#adminlink').textContent = adm?'العودة لصفحة الطلاب':'دخول المسؤول'; $('#adminlink').href = adm?'#':'#admin';
+  if(adm){ return renderAdmin(); }
+  if(me&&prof) return renderHome();
+  $('#view').innerHTML = `<div class="tabs"><button class="tab${mode==='register'?' on':''}" onclick="mode='register';render()">تسجيل جديد</button><button class="tab${mode==='login'?' on':''}" onclick="mode='login';render()">دخول الطالب</button></div><div id="body"></div>`;
+  mode==='register'?renderRegister():renderLogin();
+}
+window.addEventListener('hashchange',render);
+
+function renderRegister(){
+  $('#body').innerHTML = `<div class="panel"><h2>تسجيل بيانات التدريب</h2><div class="sub">سجّل مرة واحدة: مكان تدريبك، مشروعك، والأجهزة التي ستعمل عليها.</div>
+  <div class="row"><div class="f"><label for="r-name">الاسم الكامل</label><input id="r-name" autocomplete="name"></div><div class="f"><label for="r-sid">الرقم الجامعي</label><input id="r-sid" inputmode="numeric" autocomplete="off" dir="ltr"></div></div>
+  <div class="row"><div class="f"><label for="r-phone">الجوال</label><input id="r-phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></div><div class="f"><label for="r-email">البريد الإلكتروني (اختياري — لإرسال الرمز)</label><input id="r-email" type="email" dir="ltr" autocapitalize="none"></div></div>
+  <div class="row"><div class="f"><label for="r-prog">البرنامج</label><select id="r-prog"><option value="">اختر…</option>${PROGRAMS.map(p=>`<option>${esc(p)}</option>`).join('')}</select></div><div class="f"><label for="r-sup">المشرف / الدكتور المسؤول</label><input id="r-sup"></div></div>
+  <div class="f"><label for="r-proj">عنوان المشروع</label><input id="r-proj"></div>
+  <h2 style="margin-top:8px;font-size:15px">مكان التدريب</h2>${zoneSelects('r',null,'regZone')}
+  <label>الأجهزة التي ستعمل عليها</label><div id="r-dev">${devPicker('rd',null,[])}</div>
+  <div class="row mt"><div class="f"><label for="r-from">تاريخ البدء</label><input id="r-from" type="date" value="${today()}"></div><div class="f"><label for="r-to">تاريخ الانتهاء المتوقع</label><input id="r-to" type="date"></div></div>
+  <label class="agree"><input type="checkbox" id="r-agree"><span>أتعهد بالعمل في المنطقة وعلى الأجهزة المسجّلة فقط، وأن استخدام أي منطقة أو معمل آخر يتطلب رفع طلب والحصول على موافقة مسبقة.</span></label>
+  <button class="btn pri" id="r-go">تسجيل</button></div>`;
+  fillLocs('r'); $('#r-go').onclick = ev=>busy(ev.target,doRegister)();
+}
+function regZone(labChanged){
+  if(labChanged) fillLocs('r');
+  const z = zoneOf($('#r-lab').value,$('#r-loc').value);
+  $('#r-dev').innerHTML = devPicker('rd',z,[]);
+}
+async function doRegister(){
+  const v = id=>$('#'+id).value.trim();
+  const sidVal = v('r-sid');
+  const r = await api('register',{name:v('r-name'),sid:v('r-sid'),phone:v('r-phone'),email:v('r-email'),program:v('r-prog'),supervisor:v('r-sup'),project:v('r-proj'),lab:v('r-lab'),loc:v('r-loc'),sns:devVals('rd'),from:v('r-from'),to:v('r-to'),agree:$('#r-agree').checked});
+  $('#view').innerHTML = `<div class="panel"><h2>تم التسجيل ✓</h2><div class="sub">هذا رمز دخولك. احفظه الآن — تحتاجه لتعديل بياناتك أو رفع طلب منطقة / معمل آخر.</div><div class="code">${esc(r.code)}</div><div class="note w">الرقم الجامعي: <b dir="ltr">${esc(sidVal)}</b> — سجّل لقطة شاشة لهذا الرمز.</div><div class="sp"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(r.code)}').then(()=>toast('تم النسخ'))">نسخ الرمز</button><button class="btn pri" id="enter">دخول إلى حسابي</button></div></div>`;
+  const sid=sidVal, code=r.code;
+  $('#enter').onclick = ev=>busy(ev.target,async()=>{await doLogin(sid,code);})();
+}
+function renderLogin(){
+  $('#body').innerHTML = `<div class="panel"><h2>دخول الطالب</h2><div class="sub">لتعديل بياناتك أو رفع طلب منطقة / معمل آخر أو متابعة طلباتك.</div>
+  <div class="row"><div class="f"><label for="l-sid">الرقم الجامعي</label><input id="l-sid" inputmode="numeric" dir="ltr"></div><div class="f"><label for="l-code">رمز الدخول</label><input id="l-code" dir="ltr" autocapitalize="characters" autocomplete="off"></div></div>
+  <button class="btn pri" id="l-go">دخول</button><div class="sub mt">نسيت الرمز؟ تواصل مع مسؤول الصيانة لإعادة إصداره.</div></div>`;
+  $('#l-go').onclick = ev=>busy(ev.target,()=>doLogin($('#l-sid').value.trim(),$('#l-code').value.trim()))();
+}
+async function doLogin(sid,code){
+  const r = await api('login',{sid,code}); me={sid,code}; prof=r; save('me',me); save('prof',prof); render();
+}
+function logout(){me=null;prof=null;save('me',null);save('prof',null);mode='login';render();}
+async function refresh(r){ prof=r; save('prof',prof); render(); }
+
+/* ===== حساب الطالب ===== */
+function renderHome(){
+  const s=prof.student, z=zoneOf(s.lab,s.loc);
+  const devs = s.sns.map(devBySn).filter(Boolean);
+  const pend = prof.requests.filter(r=>r.status==='pending').length;
+  $('#view').innerHTML = `<div class="panel"><div class="sp"><div><h2>${esc(s.name)}</h2><div class="sub" style="margin:0">${esc(s.program)} · <span dir="ltr">${esc(s.sid)}</span></div></div><button class="btn sm" onclick="logout()">خروج</button></div>
+  <div class="kv"><div><small>منطقة التدريب</small><b>${esc(zlabel(s.lab,s.loc))}</b></div><div><small>المشروع</small><b>${esc(s.project)}</b></div><div><small>المشرف</small><b>${esc(s.supervisor)}</b></div><div><small>الفترة</small><b>${esc(s.from)} ← ${esc(s.to||'مفتوحة')}</b></div></div></div>
+  <div class="panel"><div class="sp"><div><h2>أجهزتي <span class="cnt">${devs.length}</span></h2><div class="sub" style="margin:0">أجهزة منطقتك المسجّلة فقط</div></div><button class="btn sm" onclick="editMine()">تعديل</button></div><div class="chips">${devs.map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div><div id="edit"></div></div>
+  ${prof.access.length?`<div class="panel"><h2>صلاحيات إضافية معتمدة</h2><div class="sub">مناطق / معامل أخرى وافق عليها المسؤول (سارية حتى التاريخ المذكور)</div>${prof.access.map(a=>`<div class="item"><div class="h"><b>${esc(zlabel(a.lab,a.loc))}</b><span class="badge b-approved">سارية حتى ${esc(a.to)}</span></div><div class="chips">${a.sns.map(devBySn).filter(Boolean).map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div></div>`).join('')}</div>`:''}
+  <div class="panel"><div class="sp"><div><h2>طلب منطقة / معمل آخر</h2><div class="sub" style="margin:0">للعمل خارج منطقتك المسجّلة يلزم موافقة مسبقة</div></div><button class="btn pri sm" onclick="newReq()">طلب جديد</button></div><div id="reqform"></div>
+  <div class="mt">${prof.requests.length?prof.requests.map(reqCard).join(''):'<div class="sub">لا توجد طلبات.</div>'}</div></div>`;
+}
+function reqCard(r){
+  return `<div class="item"><div class="h"><div><b>${esc(zlabel(r.lab,r.loc))}</b><div class="sub" style="margin:0">${esc(r.id)} · ${esc(r.from)} ← ${esc(r.to)}</div></div><span class="badge b-${esc(r.status)}">${esc(STATUS[r.status]||r.status)}</span></div>
+  <div class="chips">${r.sns.map(devBySn).filter(Boolean).map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div>
+  <div class="sub mt" style="margin-bottom:0">السبب: ${esc(r.reason)}</div>${r.note?`<div class="note ${r.status==='approved'?'i':'w'}">ملاحظة المسؤول: ${esc(r.note)}${r.by?' — '+esc(r.by):''}</div>`:''}
+  ${r.status==='pending'?`<button class="btn bad sm mt" onclick="cancelReq('${esc(r.id)}',this)">إلغاء الطلب</button>`:''}</div>`;
+}
+function editMine(){
+  const s=prof.student, z=zoneOf(s.lab,s.loc);
+  $('#edit').innerHTML = `<div class="item"><div class="row"><div class="f"><label for="e-proj">عنوان المشروع</label><input id="e-proj" value="${esc(s.project)}"></div><div class="f"><label for="e-sup">المشرف</label><input id="e-sup" value="${esc(s.supervisor)}"></div></div>
+  <div class="row"><div class="f"><label for="e-phone">الجوال</label><input id="e-phone" type="tel" dir="ltr" value="${esc(s.phone)}"></div><div class="f"><label for="e-to">تاريخ الانتهاء</label><input id="e-to" type="date" value="${esc(s.to)}"></div></div>
+  ${devPicker('ed',z,s.sns)}<div class="sp mt"><button class="btn pri" id="e-go">حفظ</button><button class="btn" onclick="$('#edit').innerHTML=''">إلغاء</button></div></div>`;
+  $('#e-go').onclick = ev=>busy(ev.target,async()=>{const v=id=>$('#'+id).value.trim();const r=await api('updateMine',{sid:me.sid,code:me.code,project:v('e-proj'),supervisor:v('e-sup'),phone:v('e-phone'),to:v('e-to'),sns:devVals('ed')});toast('تم الحفظ');refresh(r);})();
+}
+function newReq(){
+  const s=prof.student; const own={lab:s.lab,loc:s.loc};
+  $('#reqform').innerHTML = `<div class="item"><div class="note i">منطقتك الحالية: <b>${esc(zlabel(s.lab,s.loc))}</b>. اختر المنطقة / المعمل الذي تريد العمل فيه والأجهزة المطلوبة. لا يُسمح بالدخول قبل الموافقة.</div>
+  ${zoneSelects('q',{lab:s.lab},'reqZone')}<div id="q-dev">${devPicker('qd',null,[])}</div>
+  <div class="row mt"><div class="f"><label for="q-from">من</label><input id="q-from" type="date" value="${today()}"></div><div class="f"><label for="q-to">إلى</label><input id="q-to" type="date"></div></div>
+  <div class="f"><label for="q-why">سبب الطلب</label><textarea id="q-why" placeholder="مثال: أحتاج جهاز PCR لإكمال المرحلة الثانية من المشروع…"></textarea></div>
+  <div class="sp"><button class="btn pri" id="q-go">إرسال الطلب</button><button class="btn" onclick="$('#reqform').innerHTML=''">إلغاء</button></div></div>`;
+  fillLocs('q',null,own); window._own=own;
+  $('#q-go').onclick = ev=>busy(ev.target,async()=>{const v=id=>$('#'+id).value.trim();const r=await api('submitRequest',{sid:me.sid,code:me.code,lab:v('q-lab'),loc:v('q-loc'),sns:devVals('qd'),from:v('q-from'),to:v('q-to'),reason:v('q-why')});toast('تم إرسال الطلب — بانتظار موافقة المسؤول');refresh(r);})();
+}
+function reqZone(labChanged){ if(labChanged) fillLocs('q',null,window._own); const z=zoneOf($('#q-lab').value,$('#q-loc').value); $('#q-dev').innerHTML=devPicker('qd',z,[]); }
+async function cancelReq(id,btn){ busy(btn,async()=>{const r=await api('cancelRequest',{sid:me.sid,code:me.code,id});toast('تم إلغاء الطلب');refresh(r);})(); }
+
+/* ===== المسؤول ===== */
+let adm = null, admTab='pending', admQ='';
+function renderAdmin(){
+  if(!adm){
+    $('#view').innerHTML = `<div class="panel"><h2>دخول المسؤول</h2><div class="sub">اعتماد طلبات المناطق / المعامل ومتابعة تسجيلات الطلاب.</div><div class="f"><label for="a-pin">رمز المسؤول</label><input id="a-pin" type="password" dir="ltr" autocomplete="off"></div><button class="btn pri" id="a-go">دخول</button></div>`;
+    $('#a-go').onclick = ev=>busy(ev.target,async()=>{const pin=$('#a-pin').value;adm=await api('adminData',{pin});adm.pin=pin;renderAdmin();})();
+    return;
+  }
+  const reqs = adm.requests, st = adm.students;
+  const pend = reqs.filter(r=>r.status==='pending');
+  const shown = admTab==='pending'?pend:admTab==='all'?reqs:null;
+  const q = admQ.trim().toLowerCase();
+  const stf = st.filter(s=>!q||[s.name,s.sid,s.project,s.supervisor,s.loc,s.lab].join(' ').toLowerCase().indexOf(q)>=0);
+  $('#view').innerHTML = `<div class="tabs"><button class="tab${admTab==='pending'?' on':''}" onclick="admTab='pending';renderAdmin()">بانتظار القرار (${pend.length})</button><button class="tab${admTab==='all'?' on':''}" onclick="admTab='all';renderAdmin()">كل الطلبات</button><button class="tab${admTab==='students'?' on':''}" onclick="admTab='students';renderAdmin()">الطلاب (${st.length})</button></div>
+  <div class="sp" style="margin-bottom:12px"><div class="f" style="margin:0;flex:1 1 100%"><input id="a-by" placeholder="اسمك (يُسجّل مع القرار)" value="${esc(localStorage.getItem('by')||'')}" onchange="try{localStorage.setItem('by',this.value)}catch(e){}"></div><div><button class="btn sm" onclick="admRefresh(this)">تحديث</button> <button class="btn sm" onclick="exportCsv()">تصدير CSV</button> <a class="btn sm" style="text-decoration:none;display:inline-block" href="${esc(adm.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a> <button class="btn sm" onclick="adm=null;renderAdmin()">خروج</button></div></div>
+  ${shown?(shown.length?shown.map(admReq).join(''):'<div class="panel"><div class="sub" style="margin:0">لا توجد طلبات.</div></div>'):`<div class="panel"><div class="f"><input type="search" placeholder="بحث بالاسم / الرقم الجامعي / المشروع / المنطقة…" value="${esc(admQ)}" oninput="admQ=this.value;clearTimeout(admSearch.t);admSearch.t=setTimeout(admSearch,250)" id="a-q"></div><div class="scroll"><table class="tbl"><thead><tr><th>الطالب</th><th>الرقم</th><th>المنطقة</th><th>المشروع</th><th>المشرف</th><th>الأجهزة</th><th>الفترة</th><th></th></tr></thead><tbody>${stf.map(s=>`<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(s.sid)}</td><td>${esc(zlabel(s.lab,s.loc))}</td><td style="white-space:normal;min-width:160px">${esc(s.project)}</td><td>${esc(s.supervisor)}</td><td>${s.sns.length}</td><td>${esc(s.from)} ← ${esc(s.to||'—')}</td><td><button class="btn sm" onclick="resetCode('${esc(s.sid)}',this)">رمز جديد</button></td></tr>`).join('')}</tbody></table></div></div>`}`;
+}
+function admSearch(){ renderAdmin(); const i=$('#a-q'); if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);} }
+async function admRefresh(btn){ busy(btn,async()=>{const pin=adm.pin;adm=await api('adminData',{pin});adm.pin=pin;renderAdmin();toast('تم التحديث');})(); }
+function overlap(r){
+  const set=new Set(r.sns); let n=0;
+  adm.students.forEach(s=>{ if(s.sid!==r.sid && s.lab===r.lab && s.loc===r.loc && s.sns.some(x=>set.has(x))) n++; });
+  adm.requests.forEach(o=>{ if(o.id!==r.id && o.sid!==r.sid && o.status==='approved' && o.lab===r.lab && o.loc===r.loc && o.sns.some(x=>set.has(x))) n++; });
+  return n;
+}
+function admReq(r){
+  const ov = r.status==='pending'?overlap(r):0;
+  return `<div class="panel"><div class="sp"><div><h2 style="font-size:16px">${esc(r.name)} <span class="sub" dir="ltr">${esc(r.sid)}</span></h2><div class="sub" style="margin:0">${esc(r.id)} · ${esc(r.created)}</div></div><span class="badge b-${esc(r.status)}">${esc(STATUS[r.status]||r.status)}</span></div>
+  <div class="kv"><div><small>المنطقة الحالية</small><b>${esc(zlabel(r.curLab,r.curLoc))}</b></div><div><small>المنطقة المطلوبة</small><b>${esc(zlabel(r.lab,r.loc))}</b></div><div><small>الفترة</small><b>${esc(r.from)} ← ${esc(r.to)}</b></div></div>
+  <div class="chips">${r.sns.map(devBySn).filter(Boolean).map(d=>`<span class="chip">${esc(d[1])}</span>`).join('')}</div>
+  <div class="sub mt" style="margin-bottom:0">السبب: ${esc(r.reason)}</div>${ov?`<div class="note w">يوجد ${ov} طالب/صلاحية أخرى على نفس الأجهزة في هذه المنطقة.</div>`:''}
+  ${r.note?`<div class="note i">${esc(r.note)}${r.by?' — '+esc(r.by):''}</div>`:''}
+  ${r.status==='pending'?`<div class="f mt" style="margin-bottom:8px"><input id="n-${esc(r.id)}" placeholder="ملاحظة (إلزامية عند الرفض)"></div><div class="sp" style="justify-content:flex-start"><button class="btn ok" onclick="decide('${esc(r.id)}','approved',this)">موافقة</button><button class="btn bad" onclick="decide('${esc(r.id)}','rejected',this)">رفض</button></div>`:''}
+  ${r.status==='approved'?`<div class="f mt" style="margin-bottom:8px"><input id="n-${esc(r.id)}" placeholder="سبب إلغاء الموافقة"></div><button class="btn bad sm" onclick="decide('${esc(r.id)}','revoked',this)">إلغاء الموافقة</button>`:''}</div>`;
+}
+function decide(id,dec,btn){ busy(btn,async()=>{const n=$('#n-'+id);await api('adminDecide',{pin:adm.pin,id,decision:dec,note:n?n.value:'',by:($('#a-by')||{}).value||''});const pin=adm.pin;adm=await api('adminData',{pin});adm.pin=pin;renderAdmin();toast('تم تسجيل القرار');})(); }
+function resetCode(sid,btn){ busy(btn,async()=>{const r=await api('adminResetCode',{pin:adm.pin,sid});prompt('الرمز الجديد للطالب — أرسله له:',r.code);})(); }
+function exportCsv(){
+  const rows=[['الرقم الجامعي','الاسم','الجوال','البرنامج','المشرف','الوحدة','المنطقة','المشروع','الأجهزة','من','إلى']].concat(adm.students.map(s=>[s.sid,s.name,s.phone,s.program,s.supervisor,s.lab,s.loc,s.project,s.sns.map(n=>(devBySn(n)||[])[1]).join(' | '),s.from,s.to]));
+  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='siu-students.csv';document.body.appendChild(a);a.click();a.remove();
+}
+if(!API_URL) $('#cfgwarn').classList.remove('hide');
+render();
 </script>
 </body>
 </html>
