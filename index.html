@@ -206,7 +206,7 @@ main,.day{overscroll-behavior:contain}
   <p class="full" id="pinerr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
   <div class="acts"><button class="btn ghost" type="button" id="pinout">تسجيل الخروج</button><button class="btn ghost" type="button" id="pincancel">إلغاء</button><button class="btn" type="submit">تغيير الرمز</button></div></form></dialog>
 <dialog id="lvd"><form class="f" id="lvf" method="dialog"><h3>إجازة أو استئذان</h3>
-  <p class="full" style="margin:0;color:var(--mut)">يُسجَّل فوراً ويُبلَّغ الفريق. مهامك المستحقة أيام الإجازة تُؤجَّل تلقائياً لأول يوم دوام بعدها.</p>
+  <p class="full" style="margin:0;color:var(--mut)">يُسجَّل فوراً ويصل لمدير الوحدة فقط، ولا يراه بقية الموظفين. مهامك المستحقة أيام الإجازة تُؤجَّل تلقائياً لأول يوم دوام بعدها.</p>
   <div class="full lvk" role="radiogroup"><label><input type="radio" name="kind" value="إجازة" checked> إجازة</label><label><input type="radio" name="kind" value="استئذان"> استئذان</label></div>
   <label class="lvday"><span class="lvfrom">من تاريخ</span><input type="date" name="from" required></label>
   <label class="lvto">إلى تاريخ<input type="date" name="to"></label>
@@ -215,7 +215,7 @@ main,.day{overscroll-behavior:contain}
   <label class="full">ملاحظة (اختياري)<input name="note" maxlength="200" placeholder="مثلاً: موعد طبي، سفر…"></label>
   <p class="full" id="lverr" role="alert" style="margin:0;color:var(--red,#c0392b);font-weight:700" hidden></p>
   <div class="full" id="lvmine"></div>
-  <div class="acts"><button class="btn ghost" type="button" id="lvcancel">إغلاق</button><button class="btn" type="submit">تسجيل وإبلاغ الفريق</button></div></form></dialog>
+  <div class="acts"><button class="btn ghost" type="button" id="lvcancel">إغلاق</button><button class="btn" type="submit">تسجيل وإبلاغ المدير</button></div></form></dialog>
 <dialog id="bkd"><form class="f" id="bkf" method="dialog"><h3>يوجد عائق</h3><p class="full" style="margin:0;color:var(--mut)" id="bkt"></p>
   <label class="full">ما الذي يمنع إنجاز المهمة؟<textarea name="b" rows="3" maxlength="300" required placeholder="مثال: بانتظار رد الصيانة"></textarea></label>
   <div class="acts"><button class="btn ghost" type="button" id="bkcancel">إلغاء</button><button class="btn" type="submit">إرسال</button></div></form></dialog>
@@ -274,18 +274,18 @@ async function callApi(fn,arg){if(fn==="uploadPhoto"){const r=await fetch(API,{m
   if(fn==="getData"){const r=await fetch(API+"?api=data&t="+Date.now());return r.json()}
   const r=await fetch(API,{method:"POST",body:JSON.stringify(arg)});const j=await r.json();if(j&&j.ok===false)throw new Error(j.msg||"error");return j}
 function call(fn,arg){if(API)return callApi(fn,arg);return new Promise((res,rej)=>{if(window.google&&google.script&&google.script.run){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg)}else if(window.MOCK){MOCK[fn](arg).then(res,rej)}else rej(new Error("offline"))})}
-let lastSig="",leaves=[];
+let lastSig="",leaves=[],staffN=[];
 async function load(){
   if(busy)return;busy=true;
   try{const d=await call("getData");
     if(!d.ok){$("#note").innerHTML=`<div class="msg">${esc(d.msg)}</div>`;$("#sync").textContent="";return}
-    osInit(d.osApp);$("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[],leaves:d.leaves||[]}),same=sig===lastSig&&snap;lastSig=sig;
+    osInit(d.osApp);$("#note").innerHTML="";const sig=JSON.stringify({snap:d.snap,pending:d.pending||[],staff:d.staff||[]}),same=sig===lastSig&&snap;lastSig=sig;
     if(same){$("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});return}
-    snap=d.snap;pending=d.pending||[];leaves=d.leaves||[];try{ls("siau-cache",sig)}catch(e){}
+    snap=d.snap;pending=d.pending||[];staffN=d.staff||[];try{ls("siau-staff",JSON.stringify(staffN))}catch(e){}try{ls("siau-cache",sig)}catch(e){}
     const mx=Math.max(Number(snap.appliedThrough||0),...pending.map(p=>p.row||0));local=local.filter(a=>a.row?a.row>mx:(q.some(x=>x.at===a.at&&x.id===a.id)||Date.now()-a.at<120000));
     $("#sync").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});qPaint();
     fillPeople();render()}
-  catch(e){if(!snap){try{const c=JSON.parse(ls("siau-cache")||"null");if(c){snap=c.snap;pending=c.pending||[];leaves=c.leaves||[];fillPeople();render()}}catch(x){}}$("#sync").textContent=snap?"لا يوجد اتصال · تعرض آخر نسخة محفوظة":"تعذّر الاتصال، سيُعاد المحاولة";if(q.length)qPaint()}
+  catch(e){if(!snap){try{const c=JSON.parse(ls("siau-cache")||"null");if(c){snap=c.snap;pending=c.pending||[];fillPeople();render()}}catch(x){}}$("#sync").textContent=snap?"لا يوجد اتصال · تعرض آخر نسخة محفوظة":"تعذّر الاتصال، سيُعاد المحاولة";if(q.length)qPaint()}
   finally{busy=false}}
 /* صندوق الصادر: التعديلات التي لم تصل للخادم تُحفظ في الجهاز وتُعاد تلقائياً */
 let q=[];try{q=JSON.parse(ls("siau-q")||"[]")}catch(e){q=[]}
@@ -404,16 +404,16 @@ document.addEventListener("contextmenu",e=>{if(e.target.closest(".cp"))e.prevent
 /* هوية الموظف */
 let whoNext=null,phId=null,bkId=null;const upl={};
 function openD(sel){try{$(sel).showModal()}catch(e){$(sel).setAttribute("open","")}}
-function peopleList(){if(!snap)return[];return [...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"))}
+function peopleList(){if(!staffN.length){try{staffN=JSON.parse(ls("siau-staff")||"[]")}catch(e){}}if(staffN.length)return [...staffN].sort((a,b)=>a.localeCompare(b,"ar"));if(!snap)return[];return [...new Set([...(snap.team||[]),...labs().flatMap(l=>l.o||[]),...snap.tasks.flatMap(owns)])].sort((a,b)=>a.localeCompare(b,"ar"))}
 function askWho(next){whoNext=next;$("#whopin").value="";$("#whoerr").hidden=true;$("#whosel").innerHTML=`<option value="">اختر…</option>`+peopleList().map(p=>`<option ${p===who()?"selected":""}>${esc(p)}</option>`).join("");openD("#whod")}
 $("#whof").addEventListener("submit",async e=>{e.preventDefault();const n=$("#whosel").value,p=$("#whopin").value.trim(),er=$("#whoerr"),btn=e.target.querySelector("[type=submit]");if(!n||!/^\d{4}$/.test(p)){er.textContent="أدخل الرمز من 4 أرقام";er.hidden=false;return}
   er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التحقق…";
-  try{const lr=await call("login",{type:"login",who:n,pin:p});if(lr&&lr.nid)ls("siau-nid",lr.nid);ls("siau-who",n);ls("siau-pin",p);ls("siau-scope","me");$("#whod").close();paintWho();render();toast("أهلاً "+n);osSync();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)}
+  try{const lr=await call("login",{type:"login",who:n,pin:p});if(lr&&lr.nid)ls("siau-nid",lr.nid);ls("siau-who",n);ls("siau-pin",p);ls("siau-scope","me");$("#whod").close();paintWho();render();toast("أهلاً "+n);osSync();fetchMine();const f=whoNext;whoNext=null;if(f)setTimeout(f,30)}
   catch(x){er.textContent=rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى";er.hidden=false;$("#whopin").select()}
   finally{btn.disabled=false;btn.textContent="دخول"}});
 $("#whocancel").onclick=()=>{whoNext=null;$("#whod").close()};
 $("#pincancel").onclick=()=>$("#pind").close();
-$("#pinout").onclick=()=>{if(q.length&&!confirm("لديك تعديلات لم تُرسل بعد، وستُرسل بعد دخولك مرة أخرى. هل تريد الخروج؟"))return;logout();try{localStorage.removeItem("siau-nid")}catch(x){}osSync();$("#pind").close();paintWho();render();toast("تم تسجيل الخروج")};
+$("#pinout").onclick=()=>{if(q.length&&!confirm("لديك تعديلات لم تُرسل بعد، وستُرسل بعد دخولك مرة أخرى. هل تريد الخروج؟"))return;logout();try{localStorage.removeItem("siau-nid");localStorage.removeItem("siau-myleaves")}catch(x){}leaves=[];osSync();$("#pind").close();paintWho();render();toast("تم تسجيل الخروج")};
 $("#pinf").addEventListener("submit",async e=>{e.preventDefault();const o=$("#pino").value.trim(),n=$("#pinn").value.trim(),c=$("#pinc").value.trim(),er=$("#pinerr"),btn=e.target.querySelector("[type=submit]");
   const bad=m=>{er.textContent=m;er.hidden=false};
   if(!/^\d{4}$/.test(o)||!/^\d{4}$/.test(n))return bad("الرمز 4 أرقام");if(n!==c)return bad("تأكيد الرمز الجديد غير مطابق");if(n===o)return bad("الرمز الجديد مطابق للحالي");
@@ -521,19 +521,22 @@ async function pushStatus(){const el=$("#pushst");const set=(t,btn)=>{el.innerHT
   if(OS.Notifications.permission&&OS.User.PushSubscription.optedIn)return set("مفعّلة ✓");
   set("غير مفعّلة",true)}
 
-/* ===== الإجازات والاستئذان ===== */
+/* ===== الإجازات والاستئذان (خاصة: كل موظف يرى طلباته فقط) ===== */
+try{leaves=JSON.parse(ls("siau-myleaves")||"[]")}catch(e){leaves=[]}
+async function fetchMine(){if(!who()){leaves=[];return}try{const r=await call("myLeaves",{type:"myleaves",who:who(),pin:ls("siau-pin")||""});leaves=(r&&r.leaves)||[];ls("siau-myleaves",JSON.stringify(leaves));render();if($("#lvd").open)lvMine()}catch(e){}}
+setTimeout(fetchMine,1500);setInterval(fetchMine,600000);
 const lvOn=ds=>leaves.filter(l=>l.from<=ds&&l.to>=ds);
 const lvDay=ds=>{const d=new Date(ds+"T12:00");return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]};
 const lvTxt=l=>l.kind==="استئذان"?`${lvDay(l.from)} من ${l.tf} إلى ${l.tt}`:(l.from===l.to?lvDay(l.from):`حتى ${lvDay(l.to)}`);
 function renderAway(td){const el=$("#away"),now=lvOn(td),wk=addD(td,7),up=leaves.filter(l=>l.from>td&&l.from<=wk).sort((a,b)=>a.from.localeCompare(b.from));
   if(!now.length&&!up.length){el.hidden=true;return}el.hidden=false;
-  el.innerHTML=(now.length?`<div><b>غائبون اليوم:</b> ${now.map(l=>`${l.kind==="إجازة"?"🏖️":"⏰"} ${esc(l.name)} <span class="up">(${l.kind} ${esc(l.kind==="استئذان"?l.tf+"–"+l.tt:lvTxt(l))})</span>`).join(" · ")}</div>`:"")
-   +(up.length?`<div class="up">قادمة: ${up.map(l=>`${esc(l.name)} — ${l.kind} ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" "+lvTxt(l)))}`).join(" · ")}</div>`:"")}
+  el.innerHTML=(now.length?`<div><b>أنت اليوم في:</b> ${now.map(l=>`${l.kind==="إجازة"?"🏖️":"⏰"} ${l.kind} <span class="up">(${esc(l.kind==="استئذان"?l.tf+"–"+l.tt:lvTxt(l))})</span>`).join(" · ")}</div>`:"")
+   +(up.length?`<div class="up">طلباتك القادمة: ${up.map(l=>`${l.kind} ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" "+lvTxt(l)))}`).join(" · ")}</div>`:"")}
 function addD(ds,n){const d=new Date(ds+"T12:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function lvKind(){const k=$("#lvf").kind.value,isP=k==="استئذان";document.querySelectorAll(".lvt").forEach(e=>e.hidden=!isP);$(".lvto").hidden=isP;$(".lvfrom").textContent=isP?"التاريخ":"من تاريخ"}
 function lvMine(){const td=today(),m=leaves.filter(l=>l.name===who()&&l.to>=td).sort((a,b)=>a.from.localeCompare(b.from));
   $("#lvmine").innerHTML=m.length?`<b style="font-size:14px">طلباتك القادمة</b>`+m.map(l=>`<div class="lvi"><span>${l.kind==="إجازة"?"🏖️":"⏰"} ${l.kind} · ${esc(l.kind==="استئذان"?lvTxt(l):(l.from===l.to?lvDay(l.from):"من "+lvDay(l.from)+" إلى "+lvDay(l.to)))}</span><button type="button" class="btn ghost" data-lvx="${esc(l.id)}">إلغاء</button></div>`).join(""):""}
-function openLeave(){if(!who()){askWho(openLeave);return}const f=$("#lvf");f.reset();let d=addD(today(),1);while([5,6].includes(new Date(d+"T12:00").getDay()))d=addD(d,1);f.from.value=d;f.to.value=d;f.from.min=today();f.to.min=today();$("#lverr").hidden=true;lvKind();lvMine();$("#lvd").showModal()}
+function openLeave(){if(!who()){askWho(openLeave);return}fetchMine();const f=$("#lvf");f.reset();let d=addD(today(),1);while([5,6].includes(new Date(d+"T12:00").getDay()))d=addD(d,1);f.from.value=d;f.to.value=d;f.from.min=today();f.to.min=today();$("#lverr").hidden=true;lvKind();lvMine();$("#lvd").showModal()}
 $("#lvbtn").onclick=openLeave;$("#lvcancel").onclick=()=>$("#lvd").close();
 $("#lvf").addEventListener("change",e=>{if(e.target.name==="kind")lvKind();if(e.target.name==="from"&&$("#lvf").to.value<e.target.value)$("#lvf").to.value=e.target.value});
 $("#lvf").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,er=$("#lverr"),btn=f.querySelector("[type=submit]"),k=f.kind.value;
@@ -541,19 +544,19 @@ $("#lvf").addEventListener("submit",async e=>{e.preventDefault();const f=e.targe
   if(!f.from.value)return bad("اختر التاريخ");if(k==="إجازة"&&f.to.value&&f.to.value<f.from.value)return bad("تاريخ النهاية قبل البداية");if(k==="استئذان"&&!(f.tt.value>f.tf.value))return bad("وقت النهاية يجب أن يكون بعد البداية");
   er.hidden=true;btn.disabled=true;btn.textContent="جارٍ التسجيل…";
   try{const r=await call("addLeave",{type:"leave",who:who(),pin:ls("siau-pin")||"",kind:k,from:f.from.value,to:k==="إجازة"?(f.to.value||f.from.value):f.from.value,tf:f.tf.value,tt:f.tt.value,note:f.note.value.trim()});
-    $("#lvd").close();toast(`سُجّل ${k==="إجازة"?"طلب الإجازة":"الاستئذان"} وأُبلغ الفريق`+(r&&r.moved?` · أُجّلت ${r.moved} ${r.moved>2?"مهام":"مهمة"} إلى ${lvDay(r.back)}`:""));lastSig="";load()}
+    $("#lvd").close();fetchMine();toast(`سُجّل ${k==="إجازة"?"طلب الإجازة":"الاستئذان"} وأُبلغ المدير`+(r&&r.moved?` · أُجّلت ${r.moved} ${r.moved>2?"مهام":"مهمة"} إلى ${lvDay(r.back)}`:""));lastSig="";load()}
   catch(x){bad(rej(x)?rmsg(x):"تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى")}
-  finally{btn.disabled=false;btn.textContent="تسجيل وإبلاغ الفريق"}});
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-lvx]");if(!b)return;if(!confirm("إلغاء هذا الطلب؟ سيُبلَّغ الفريق بالإلغاء. المهام المؤجلة تبقى في مواعيدها الجديدة."))return;
+  finally{btn.disabled=false;btn.textContent="تسجيل وإبلاغ المدير"}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-lvx]");if(!b)return;if(!confirm("إلغاء هذا الطلب؟ سيُبلَّغ المدير بالإلغاء. المهام المؤجلة تبقى في مواعيدها الجديدة."))return;
   b.disabled=true;try{await call("cancelLeave",{type:"leavecancel",who:who(),pin:ls("siau-pin")||"",id:b.dataset.lvx});leaves=leaves.filter(l=>l.id!==b.dataset.lvx);lvMine();render();toast("أُلغي الطلب");lastSig="";load()}catch(x){b.disabled=false;toast(rej(x)?rmsg(x):"تعذر الاتصال")}});
 
 /* تحديث تلقائي: إذا نُشرت نسخة أحدث على الخادم تُحمَّل بدل النسخة المحفوظة في الجوال */
-const APPV="2026-12-09a";let updBusy=false;
+const APPV="2026-12-09c";let updBusy=false;
 async function checkUpd(){if(updBusy||location.protocol==="file:")return;updBusy=true;try{
   const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const APPV="([^"]+)"/);
   if(m&&m[1]!==APPV&&!q.length){await fetch(location.pathname,{cache:"reload"}).catch(()=>{});await fetch(location.href,{cache:"reload"}).catch(()=>{});location.reload();return}}catch(e){}updBusy=false}
 setTimeout(checkUpd,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
-paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];leaves=c.leaves||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+paintWho();try{const c=JSON.parse(ls("siau-cache")||"null");if(c&&c.snap){snap=c.snap;pending=c.pending||[];fillPeople();render();$("#sync").textContent="جارٍ التحديث…"}}catch(e){}load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
